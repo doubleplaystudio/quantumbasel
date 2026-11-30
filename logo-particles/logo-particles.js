@@ -193,7 +193,7 @@ function init() {
     dissolveStart: opt('dissolve-start', 0.9), dissolveLength: Math.max(0.05, opt('dissolve-length', 1))
   };
   const uniforms = {
-    uTime: { value: 0 }, uIntro: { value: reduced ? 1 : 0 }, uDissolve: { value: 0 },
+    uTime: { value: 0 }, uIntro: { value: reduced ? 1 : 0 }, uDissolve: { value: 0 }, uMorphH: { value: HAS_MORPH ? opt('morph-scale', 0.78) : 1 },
     uMouse: { value: new THREE.Vector2(0, 0) }, uMouseB: { value: new THREE.Vector2(0, 0) }, uMousePresence: { value: 0 },
     uMouseAmt: { value: settings.mouse }, uAspect: { value: 1 }, uScale: { value: DPR }, uSize: { value: settings.size },
     uGlow: { value: settings.glow }, uJitter: { value: settings.shimmer }, uFlowTime: { value: 0 },
@@ -205,7 +205,7 @@ function init() {
     blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor,
     vertexShader: /* glsl */`
       attribute vec3 aStart; attribute vec3 aScatter; attribute vec3 aColor; attribute float aT; attribute vec4 aRand; attribute vec3 aMorph;
-      uniform float uTime, uIntro, uDissolve, uAspect, uScale, uSize, uMouseAmt, uJitter, uFlowTime, uLayer, uShimmerTime, uPulse, uMorph;
+      uniform float uTime, uIntro, uDissolve, uAspect, uScale, uSize, uMouseAmt, uJitter, uFlowTime, uLayer, uShimmerTime, uPulse, uMorph, uMorphH;
       uniform vec2 uMouse, uMouseB; uniform float uMousePresence, uBlend;
       varying vec3 vColor; varying float vAlpha; varying float vPulse; varying float vBlur;
       float ease(float x){ return 1.0 - pow(1.0 - clamp(x,0.,1.), 3.0); }
@@ -223,7 +223,10 @@ function init() {
         vec3 p = mix(swirl, shape, local);
 
         // Scroll dissolve into ambient field
-        float d = smoothstep(aRand.w * 0.55, aRand.w * 0.55 + 0.45, uDissolve);
+        // with morph shape: dissolve sweeps from bottom to top (slight randomness keeps the edge soft)
+        float yo = clamp(aMorph.y / uMorphH * 0.5 + 0.5, 0.0, 1.0);
+        float key = mix(aRand.w, yo * 0.85 + aRand.w * 0.15, mo);
+        float d = smoothstep(key * 0.6, key * 0.6 + 0.4, uDissolve);
         p = mix(p, aScatter, d);
 
         vec4 mv = modelViewMatrix * vec4(p, 1.0);

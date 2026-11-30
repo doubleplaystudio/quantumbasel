@@ -1,11 +1,12 @@
 # Changelog
 
-## Unreleased (Branch `feature/kryostat`)
+## v1.12.0
 
 - Neu: Morph vor der Explosion – Partikel formen eine zweite Zielform (`window.LOGO_PARTICLES_MORPH`), hier den Kryostaten aus `kryostat.data.js`. Farbverlauf des Loops wird zu Bändern von oben nach unten, Szene richtet sich dabei gerade aus
 - Trigger-Modus: Morph (`data-lp-morph-duration`) → Halten (`data-lp-morph-hold`) → Explosion; rückwärts beim Hochscrollen
 - Scroll-Modus: `data-lp-morph-start` / `data-lp-morph-length`
 - `data-lp-morph-scale` (Größe), `data-lp-morph="false"` (aus)
+- Kryostat löst sich bei der Explosion von unten nach oben auf
 
 ## v1.11.0 – 2026-11-30
 

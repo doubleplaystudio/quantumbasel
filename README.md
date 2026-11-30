@@ -90,6 +90,10 @@ Die Data-Datei muss **vor** dem Modul geladen werden.
 | `data-lp-tilt-length` | `1` | Scroll-Strecke (in Bildschirmhöhen), über die das Logo kippt und schrumpft |
 | `data-lp-dissolve-trigger` | – | Auflösung startet, sobald diese Scroll-Distanz (Bildschirmhöhen) überschritten ist, und läuft dann zeitbasiert ab; beim Zurückscrollen setzt sich das Logo wieder zusammen. Ersetzt `dissolve-start`/`dissolve-length` |
 | `data-lp-dissolve-duration` | `1.4` | Dauer der getriggerten Auflösung in Sekunden |
+| `data-lp-morph` | an | Morph zur zweiten Form (Kryostat) vor der Explosion; braucht `kryostat.data.js` vor dem Modul. `false` = aus |
+| `data-lp-morph-start` / `-length` | auto / `0.3` | Scroll-Modus: Beginn und Strecke des Morphs (Bildschirmhöhen) |
+| `data-lp-morph-duration` / `-hold` | `1.2` / `0.8` | Trigger-Modus: Dauer des Morphs und Haltezeit vor der Explosion (Sekunden) |
+| `data-lp-morph-scale` | `0.78` | Größe der Morph-Form |
 | `data-lp-text-out-at` | `0.03` | Ab dieser Scroll-Distanz (Bildschirmhöhen) blenden `reveal`/`reveal-words`-Texte aus; zurück oben blenden sie wieder ein. `off` = nie ausblenden |
 | `data-lp-count` / `data-lp-count-mobile` | `20000` / `9000` | Partikelanzahl |
 | `data-lp-tints` | Logo-Farben | Farben des Sternenfelds, z. B. `#b6f5a0,#6fe3d6,#6f95dc` |
