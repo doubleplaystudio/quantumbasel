@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.11.0 – 2026-11-30
+
+- Neu: `nav-bg/nav-bg.js` – projektlokale Ergänzung zu Baselines nav-theme: Nav-Leiste wechselt je nach Section dahinter zwischen #fbfbfb (Default) und z. B. #ffffff (`data-nav-bg` auf der Section); Transparenz aus Baseline hat Vorrang
+- Logo Particles unverändert
+
 ## v1.10.3 – 2026-11-26
 
 - Fix: Beim Zurückscrollen (nach oben) blenden die per Scroll-out versteckten Inhalte wieder ein, sobald sie oben ins Bild kommen – vorher erst, wenn sie schon in der unteren Bildhälfte standen
