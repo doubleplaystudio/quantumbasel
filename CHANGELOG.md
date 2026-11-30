@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased (Branch `feature/kryostat`)
+
+- Neu: Morph vor der Explosion – Partikel formen eine zweite Zielform (`window.LOGO_PARTICLES_MORPH`), hier den Kryostaten aus `kryostat.data.js`. Farbverlauf des Loops wird zu Bändern von oben nach unten, Szene richtet sich dabei gerade aus
+- Trigger-Modus: Morph (`data-lp-morph-duration`) → Halten (`data-lp-morph-hold`) → Explosion; rückwärts beim Hochscrollen
+- Scroll-Modus: `data-lp-morph-start` / `data-lp-morph-length`
+- `data-lp-morph-scale` (Größe), `data-lp-morph="false"` (aus)
+
 ## v1.11.0 – 2026-11-30
 
 - Neu: `nav-bg/nav-bg.js` – projektlokale Ergänzung zu Baselines nav-theme: Nav-Leiste wechselt je nach Section dahinter zwischen #fbfbfb (Default) und z. B. #ffffff (`data-nav-bg` auf der Section); Transparenz aus Baseline hat Vorrang

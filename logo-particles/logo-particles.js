@@ -35,6 +35,10 @@
  *   data-lp-dissolve-trigger="0.3"  Auflösung startet ab dieser Scroll-Distanz (vh) und läuft zeitbasiert ab
  *                                  (statt scroll-gekoppelt); ersetzt dissolve-start/-length
  *   data-lp-dissolve-duration="1.4" Dauer dieser Auflösung in Sekunden
+ *   Morph (optional, z. B. Kryostat): window.LOGO_PARTICLES_MORPH aus <form>.data.js vor dem Modul laden.
+ *     Trigger-Modus: data-lp-morph-duration="1.2" (s), data-lp-morph-hold="0.8" (s) – danach Explosion
+ *     Scroll-Modus:  data-lp-morph-start / data-lp-morph-length (vh)
+ *     data-lp-morph-scale="0.78" (Größe der Zielform), data-lp-morph="false" (aus)
  *   data-lp-offset-y="0"  (Logo verschieben, Anteil der Bildschirmhöhe, + = nach oben)
  *   data-lp-scale="1"     (Logo-Größe)
  *   Beide auch mit eigenem Mobile-Wert: data-lp-offset-y-mobile, data-lp-scale-mobile (< 768 px)
@@ -156,6 +160,27 @@ function init() {
   geo.setAttribute('aT', new THREE.BufferAttribute(aT, 1));
   geo.setAttribute('aRand', new THREE.BufferAttribute(aRand, 4));
 
+  // Optional morph target (e.g. Kryostat): window.LOGO_PARTICLES_MORPH = [x,y, ...] normalised to height -1000..1000.
+  // Particles keep their colour; mapping along the loop path (t) to the height of the target turns the
+  // logo gradient into bands from top to bottom.
+  const morphSrc = window.LOGO_PARTICLES_MORPH;
+  const HAS_MORPH = Array.isArray(morphSrc) && morphSrc.length > 20 && hero.getAttribute('data-lp-morph') !== 'false';
+  const aMorph = new Float32Array(COUNT * 3);
+  if (HAS_MORPH) {
+    const MS = opt('morph-scale', 0.78);
+    const mp = [];
+    for (let j = 0; j < morphSrc.length; j += 2) mp.push([morphSrc[j] / 1000 * MS, morphSrc[j + 1] / 1000 * MS]);
+    mp.sort((a, b) => b[1] - a[1]);                       // top -> bottom
+    for (let i = 0; i < COUNT; i++) {
+      const q = Math.min(0.9999, Math.max(0, aT[i] * 0.94 + rnd() * 0.06));
+      const m = mp[Math.floor(q * mp.length)];
+      aMorph.set([m[0] + (rnd() - .5) * 0.006, m[1] + (rnd() - .5) * 0.006, (rnd() - .5) * 0.04], i * 3);
+    }
+  } else {
+    aMorph.set(aTarget);
+  }
+  geo.setAttribute('aMorph', new THREE.BufferAttribute(aMorph, 3));
+
   const settings = {
     size: opt('size', 1), glow: opt('glow', 1), flow: reduced ? 0 : opt('flow', 1),
     shimmer: reduced ? 0 : opt('shimmer', 1), shimmerSpeed: opt('shimmer-speed', 1), pulse: opt('pulse', 1),
@@ -163,6 +188,8 @@ function init() {
     offsetY: optR('offset-y', 0), scale: optR('scale', 1), blend: opt('blend', 1),
     tiltLength: Math.max(0.05, opt('tilt-length', 1)), textOutAt: opt('text-out-at', 0.03),
     dissolveTrigger: opt('dissolve-trigger', NaN), dissolveDuration: Math.max(0.1, opt('dissolve-duration', 1.4)),
+    morphDuration: Math.max(0.1, opt('morph-duration', 1.2)), morphHold: Math.max(0, opt('morph-hold', 0.8)),
+    morphStart: opt('morph-start', NaN), morphLength: Math.max(0.05, opt('morph-length', 0.3)),
     dissolveStart: opt('dissolve-start', 0.9), dissolveLength: Math.max(0.05, opt('dissolve-length', 1))
   };
   const uniforms = {
@@ -170,22 +197,24 @@ function init() {
     uMouse: { value: new THREE.Vector2(0, 0) }, uMouseB: { value: new THREE.Vector2(0, 0) }, uMousePresence: { value: 0 },
     uMouseAmt: { value: settings.mouse }, uAspect: { value: 1 }, uScale: { value: DPR }, uSize: { value: settings.size },
     uGlow: { value: settings.glow }, uJitter: { value: settings.shimmer }, uFlowTime: { value: 0 },
-    uShimmerTime: { value: 0 }, uPulse: { value: settings.pulse }, uBlend: { value: settings.blend }
+    uShimmerTime: { value: 0 }, uPulse: { value: settings.pulse }, uBlend: { value: settings.blend }, uMorph: { value: 0 }
   };
 
   const logoMat = new THREE.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false, blending: THREE.CustomBlending,
     blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor,
     vertexShader: /* glsl */`
-      attribute vec3 aStart; attribute vec3 aScatter; attribute vec3 aColor; attribute float aT; attribute vec4 aRand;
-      uniform float uTime, uIntro, uDissolve, uAspect, uScale, uSize, uMouseAmt, uJitter, uFlowTime, uLayer, uShimmerTime, uPulse;
+      attribute vec3 aStart; attribute vec3 aScatter; attribute vec3 aColor; attribute float aT; attribute vec4 aRand; attribute vec3 aMorph;
+      uniform float uTime, uIntro, uDissolve, uAspect, uScale, uSize, uMouseAmt, uJitter, uFlowTime, uLayer, uShimmerTime, uPulse, uMorph;
       uniform vec2 uMouse, uMouseB; uniform float uMousePresence, uBlend;
       varying vec3 vColor; varying float vAlpha; varying float vPulse; varying float vBlur;
       float ease(float x){ return 1.0 - pow(1.0 - clamp(x,0.,1.), 3.0); }
       void main(){
         // Intro: particles collapse from a diffuse cloud onto the loop, staggered along the path (t)
         float local = ease((uIntro * 1.9 - aT * 0.6 - aRand.z * 0.3));
-        vec3 shape = position;
+        // morph: staggered per particle so the shape flows instead of snapping
+        float mo = smoothstep(aRand.z * 0.35, aRand.z * 0.35 + 0.65, uMorph);
+        vec3 shape = mix(position, aMorph, mo);
         float ph = aRand.y * 6.2831;
         shape += 0.0045 * uJitter * vec3(sin(uShimmerTime*1.7+ph), cos(uShimmerTime*1.3+ph*1.7), sin(uShimmerTime*1.1+ph*2.3));
         vec3 swirl = aStart;
@@ -601,7 +630,7 @@ function init() {
 
   /* ---------- loop ---------- */
   const clock = new THREE.Clock();
-  let smoothScroll = 0, raf = 0, alive = true, textReturnT = 0, dissolveT = 0, dissolveOn = false;
+  let smoothScroll = 0, raf = 0, alive = true, textReturnT = 0, timelineT = 0, dissolveOn = false;
   function frame() {
     if (!alive) return;
     const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
@@ -627,19 +656,28 @@ function init() {
           textReturnT = setTimeout(() => html.classList.remove('lp-text-return'), 1400); }
       }
     }
-    let p2;
+    let p2, mo = 0;
+    const easeIO = x => x < 0.5 ? 4 * x ** 3 : 1 - Math.pow(-2 * x + 2, 3) / 2;   // easeInOutCubic
     if (!isNaN(settings.dissolveTrigger)) {
-      // trigger mode: past the threshold the expansion plays on its own clock (and rewinds when scrolling back)
+      // trigger mode: past the threshold a timeline plays on its own clock (and rewinds when scrolling back):
+      // [morph into target] -> [hold] -> [explode]
       const sv = y / innerHeight;
       if (!dissolveOn && sv > settings.dissolveTrigger) dissolveOn = true;
       else if (dissolveOn && sv < settings.dissolveTrigger - 0.04) dissolveOn = false;   // small hysteresis
-      const dir = dissolveOn ? 1 : -1;
-      dissolveT = Math.max(0, Math.min(1, dissolveT + dir * dt / settings.dissolveDuration * (reduced ? 4 : 1)));
-      p2 = dissolveT < 0.5 ? 4 * dissolveT ** 3 : 1 - Math.pow(-2 * dissolveT + 2, 3) / 2;   // easeInOutCubic
+      const mD = HAS_MORPH ? settings.morphDuration : 0, mH = HAS_MORPH ? settings.morphHold : 0;
+      const total = mD + mH + settings.dissolveDuration;
+      timelineT = Math.max(0, Math.min(total, timelineT + (dissolveOn ? 1 : -1) * dt * (reduced ? 4 : 1)));
+      if (HAS_MORPH) mo = easeIO(Math.min(1, timelineT / mD));
+      p2 = easeIO(Math.max(0, Math.min(1, (timelineT - mD - mH) / settings.dissolveDuration)));
     } else {
+      if (HAS_MORPH) {
+        const ms = isNaN(settings.morphStart) ? Math.max(0, settings.dissolveStart - settings.morphLength - 0.15) : settings.morphStart;
+        mo = easeIO(Math.max(0, Math.min(1, (smoothScroll - ms) / settings.morphLength)));
+      }
       p2 = Math.max(0, Math.min(1, (smoothScroll - settings.dissolveStart) / settings.dissolveLength));
     }
     uniforms.uDissolve.value = p2;
+    uniforms.uMorph.value = mo;
 
     // viscous follow (frame-rate independent)
     const k = rate => 1 - Math.exp(-dt * rate / (0.25 + settings.viscosity));
@@ -654,11 +692,13 @@ function init() {
       rot.ty += -rot.ty * (1 - Math.exp(-dt * 0.25));
     }
     const sway = reduced ? 0 : 1;
-    group.rotation.y = rot.y + Math.sin(t * 0.25) * 0.22 * sway;
-    group.rotation.x = rot.x + Math.sin(t * 0.18) * 0.08 * sway - p1 * 0.95;
-    group.rotation.z = -p1 * 0.25;
-    group.scale.setScalar(baseScale * settings.scale * (1 - p1 * 0.38));
-    group.position.y = settings.offsetY * VIEW_H + p1 * 0.42;
+    // while morphing, the scene straightens up, faces the camera and centres the target shape
+    const straight = 1 - mo;
+    group.rotation.y = (rot.y + Math.sin(t * 0.25) * 0.22 * sway) * (1 - mo * 0.75);
+    group.rotation.x = (rot.x + Math.sin(t * 0.18) * 0.08 * sway - p1 * 0.95) * straight;
+    group.rotation.z = -p1 * 0.25 * straight;
+    group.scale.setScalar(baseScale * settings.scale * ((1 - p1 * 0.38) * straight + mo));
+    group.position.y = (settings.offsetY * VIEW_H + p1 * 0.42) * straight;
     stars.rotation.y = t * 0.006 + smoothScroll * 0.15;
     stars.rotation.x = smoothScroll * 0.1;
 
