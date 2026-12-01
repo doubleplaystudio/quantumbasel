@@ -14,6 +14,11 @@
  *            [data-logo-particles="reveal"]  optional – Element blendet nach dem Intro weich von unten ein (z. B. Subline, Button)
  *            [data-logo-particles="reveal-words"] optional – Text blendet Wort für Wort ein (z. B. Headline)
  *                                             Reihenfolge = DOM-Reihenfolge, gestaffelt; data-lp-delay="ms" überschreibt
+ *            [data-logo-particles="morph-text"] optional – Text-Layer zum Kryostaten (z. B. position:fixed rechts):
+ *                                             blendet ein, sobald der Kryostat steht, und aus, sobald die Explosion
+ *                                             beginnt (rückwärts beim Hochscrollen). Darin: data-lp-mt="words" =
+ *                                             Wort für Wort, data-lp-mt = ganzes Element; ohne markierte Kinder
+ *                                             blendet der ganze Layer. data-lp-mt-at="0.85" = ab welchem Morph-Anteil
  *            [data-lp-inview="words"] / [data-lp-inview]  beliebige Elemente außerhalb des Heros: gleicher Stil,
  *                                             startet beim Reinscrollen (data-lp-inview-repeat = erneut beim Zurückscrollen)
  *            [data-lp-inview-out="0.6"]      auf einer Section: alle data-lp-inview-Elemente darin blenden nach oben aus,
@@ -93,6 +98,15 @@ function init() {
       transition-duration:.6s;transition-delay:var(--lp-od,0ms)}
     html.lp-text-out .lp-word{transform:translateY(-.35em)}
     html.lp-text-out [data-logo-particles="reveal"]{transform:translateY(-14px)}
+    [data-logo-particles="morph-text"]{pointer-events:none}
+    [data-logo-particles="morph-text"].lp-mt-in{pointer-events:auto}
+    .lp-mt-el,.lp-mword{transition:opacity 1.1s cubic-bezier(.2,.7,.2,1),transform 1.1s cubic-bezier(.2,.7,.2,1),filter 1.1s cubic-bezier(.2,.7,.2,1);transition-delay:var(--lp-md,0ms)}
+    .lp-mword{display:inline-block}
+    [data-logo-particles="morph-text"]:not(.lp-mt-in) .lp-mt-el,[data-logo-particles="morph-text"]:not(.lp-mt-in) .lp-mword{opacity:0;filter:blur(8px);
+      transition-duration:.6s;transition-delay:var(--lp-mod,0ms)}
+    [data-logo-particles="morph-text"]:not(.lp-mt-in) .lp-mword{transform:translateY(.45em)}
+    [data-logo-particles="morph-text"]:not(.lp-mt-in) .lp-mt-el,[data-logo-particles="morph-text"].lp-mt-el:not(.lp-mt-in){transform:translateY(24px)}
+    [data-logo-particles="morph-text"].lp-mt-el:not(.lp-mt-in){opacity:0;filter:blur(8px);transition-duration:.6s}
     [data-lp-inview]:not([data-lp-inview="words"]),.lp-iword{transition:opacity 1.1s cubic-bezier(.2,.7,.2,1),transform 1.1s cubic-bezier(.2,.7,.2,1),filter 1.1s cubic-bezier(.2,.7,.2,1);transition-delay:var(--lp-id,0ms)}
     .lp-iword{display:inline-block}
     html.lp-iv-ready [data-lp-inview]:not([data-lp-inview="words"]):not(.lp-iv-in){opacity:0;transform:translateY(24px);filter:blur(8px)}
@@ -503,6 +517,37 @@ function init() {
       t += EL_STEP - WORD_STEP;
     });
   }
+  // Morph text: layer next to the cryostat, shown while the target shape stands (see frame loop)
+  const morphTexts = [...document.querySelectorAll('[data-logo-particles="morph-text"]')];
+  morphTexts.forEach(box => {
+    let items = [...box.querySelectorAll('[data-lp-mt]')];
+    if (!items.length) { box.classList.add('lp-mt-el'); items = []; }
+    let t = 0, to = 0;
+    items.forEach(el => {
+      const own = el.getAttribute('data-lp-delay'); if (own) t = parseFloat(own);
+      if (el.getAttribute('data-lp-mt') !== 'words') {
+        el.classList.add('lp-mt-el'); el.style.setProperty('--lp-md', t + 'ms'); el.style.setProperty('--lp-mod', to + 'ms');
+        t += 160; to += 60; return;
+      }
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const nodes = []; while (walker.nextNode()) if (walker.currentNode.nodeValue.trim()) nodes.push(walker.currentNode);
+      nodes.forEach(n => {
+        const frag = document.createDocumentFragment();
+        n.nodeValue.split(/(\s+)/).forEach(part => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          const w = document.createElement('span'); w.className = 'lp-mword'; w.textContent = part;
+          w.style.setProperty('--lp-md', t + 'ms'); w.style.setProperty('--lp-mod', to + 'ms'); t += 70; to += 22;
+          frag.appendChild(w);
+        });
+        n.parentNode.replaceChild(frag, n);
+      });
+      t += 90;
+    });
+  });
+  document.documentElement.classList.add('lp-mt-ready');
+  const MT_AT = opt('mt-at', 0.85);
+
   // In-view reveal for content outside the hero (same style as the hero text):
   //   data-lp-inview="words" -> word by word (headlines),  data-lp-inview -> whole element (e.g. tabs, cards)
   //   elements that enter the viewport together are staggered in DOM order; data-lp-inview-repeat replays on re-entry
@@ -682,6 +727,10 @@ function init() {
     }
     uniforms.uDissolve.value = p2;
     uniforms.uMorph.value = mo;
+    if (morphTexts.length) {
+      const show = HAS_MORPH && mo >= MT_AT && p2 < 0.02;
+      morphTexts.forEach(b => { if (b.classList.contains('lp-mt-in') !== show) b.classList.toggle('lp-mt-in', show); });
+    }
 
     // viscous follow (frame-rate independent)
     const k = rate => 1 - Math.exp(-dt * rate / (0.25 + settings.viscosity));

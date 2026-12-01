@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.14.0
+
+- Neu: Text-Layer `data-logo-particles="morph-text"` – blendet neben dem Kryostaten ein, solange er steht (`data-lp-mt="words"` / `data-lp-mt`, `data-lp-mt-at`). Head-Snippet ergänzt
+
 ## v1.13.0
 
 - Kryostat sitzt links im Viewport (Platz für Text rechts), Position per `data-lp-morph-x` / `data-lp-morph-x-mobile`

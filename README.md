@@ -20,8 +20,8 @@ WebGL-Partikel-Hero (Three.js). Die Logo-Form kommt aus `quantumbasel.data.js`, 
 Die Partikeldaten sind ca. 210 KB groß und passen damit nicht in Webflows Custom-Code-Felder (Limit: 50.000 Zeichen). Beide Dateien liegen in diesem Repo und werden per jsDelivr über ein Release-Tag geladen:
 
 ```
-https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.13.0/logo-particles/logo-particles.js
-https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.13.0/logo-particles/quantumbasel.data.js
+https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.14.0/logo-particles/logo-particles.js
+https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.14.0/logo-particles/quantumbasel.data.js
 ```
 
 Three.js lädt das Modul selbst von jsDelivr (v0.170, gepinnt).
@@ -50,9 +50,9 @@ Außerdem:
 ## 3. Custom Code (Page Settings → Before `</body>`)
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.13.0/logo-particles/quantumbasel.data.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.13.0/logo-particles/kryostat.data.js"></script>
-<script type="module" src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.13.0/logo-particles/logo-particles.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.14.0/logo-particles/quantumbasel.data.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.14.0/logo-particles/kryostat.data.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.14.0/logo-particles/logo-particles.js"></script>
 ```
 
 Die Data-Datei muss **vor** dem Modul geladen werden.
@@ -60,7 +60,7 @@ Die Data-Datei muss **vor** dem Modul geladen werden.
 **Bei `intro-hide` und `reveal`:** Damit die Nav beim Laden nicht kurz aufblitzt, kommt zusätzlich dieses Snippet in **Page Settings → Inside `<head>`**. Der Timer blendet die Nav nach 5 s auf jeden Fall ein, auch wenn das Script mal nicht lädt.
 
 ```html
-<style>html:not(.lp-intro-done) [data-logo-particles="intro-hide"],html:not(.lp-intro-done) [data-logo-particles^="reveal"]{opacity:0;visibility:hidden}</style>
+<style>html:not(.lp-intro-done) [data-logo-particles="intro-hide"],html:not(.lp-intro-done) [data-logo-particles^="reveal"],html:not(.lp-mt-ready) [data-logo-particles="morph-text"]{opacity:0;visibility:hidden}</style>
 <script>setTimeout(function(){document.documentElement.classList.add('lp-intro-done')},5000)</script>
 ```
 
@@ -96,6 +96,7 @@ Die Data-Datei muss **vor** dem Modul geladen werden.
 | `data-lp-morph-duration` / `-hold` | `1.2` / `0.8` | Trigger-Modus: Dauer des Morphs und Haltezeit vor der Explosion (Sekunden) |
 | `data-lp-morph-scale` | `0.78` | Größe der Morph-Form |
 | `data-lp-morph-x` | `-0.25` | Horizontale Position der Morph-Form als Anteil der Viewport-Breite (-0.25 = Mitte bei 25 % von links, 0 = zentriert). Mobile: `data-lp-morph-x-mobile` (Default 0) |
+| `data-lp-mt-at` | `0.85` | Ab welchem Morph-Anteil der Text-Layer (`data-logo-particles="morph-text"`) einblendet |
 | `data-lp-text-out-at` | `0.03` | Ab dieser Scroll-Distanz (Bildschirmhöhen) blenden `reveal`/`reveal-words`-Texte aus; zurück oben blenden sie wieder ein. `off` = nie ausblenden |
 | `data-lp-count` / `data-lp-count-mobile` | `20000` / `9000` | Partikelanzahl |
 | `data-lp-tints` | Logo-Farben | Farben des Sternenfelds, z. B. `#b6f5a0,#6fe3d6,#6f95dc` |
@@ -133,7 +134,18 @@ Ergänzt Baselines `nav-theme`, ohne Baseline zu ändern. Die Section hinter der
 Einbinden (Before `</body>`, nach Baseline):
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.13.0/nav-bg/nav-bg.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.14.0/nav-bg/nav-bg.js"></script>
 ```
 
 Bei offenem Dropdown/Menü (`data-nav-open`) zeigt die Leiste die Farbe der aktuellen Section. `window.NavBg.refresh()` liest die Sections neu ein (z. B. nach Page-Transitions).
+
+
+## Text-Layer zum Kryostaten
+
+`data-logo-particles="morph-text"` auf einem Layer im Hero (z. B. `position: fixed`, rechte Hälfte, vertikal zentriert). Er blendet ein, sobald der Kryostat steht, und aus, sobald die Explosion beginnt; beim Hochscrollen rückwärts.
+
+- `data-lp-mt="words"` auf Kindern: Wort für Wort (Headline)
+- `data-lp-mt` (ohne Wert): ganzes Element (Subline, Logos, Button)
+- ohne markierte Kinder blendet der ganze Layer
+- Reihenfolge = DOM-Reihenfolge, `data-lp-delay="ms"` überschreibt
+- Keine eigene Opacity auf die markierten Elemente setzen (Farbe mit Alpha statt Opacity), sonst bleiben sie sichtbar
