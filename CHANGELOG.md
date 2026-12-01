@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.17.0
+
+- Partikel-Cursor liegt jetzt über dem Content (eigener Canvas, z-index 9997, klickt nicht mit). Über Links/Buttons verschwindet er weiterhin. `data-lp-cursor-area` funktioniert damit auch auf Sections mit Hintergrund
+
 ## v1.16.0
 
 - Partikel-Cursor bleibt beim Scrollen über dem ganzen Hero sichtbar (vorher nach kurzer Scroll-Strecke weg); altes Verhalten per `data-lp-cursor-fade="true"`

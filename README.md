@@ -20,8 +20,8 @@ WebGL-Partikel-Hero (Three.js). Die Logo-Form kommt aus `quantumbasel.data.js`, 
 Die Partikeldaten sind ca. 210 KB groß und passen damit nicht in Webflows Custom-Code-Felder (Limit: 50.000 Zeichen). Beide Dateien liegen in diesem Repo und werden per jsDelivr über ein Release-Tag geladen:
 
 ```
-https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.16.0/logo-particles/logo-particles.js
-https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.16.0/logo-particles/quantumbasel.data.js
+https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.17.0/logo-particles/logo-particles.js
+https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.17.0/logo-particles/quantumbasel.data.js
 ```
 
 Three.js lädt das Modul selbst von jsDelivr (v0.170, gepinnt).
@@ -50,9 +50,9 @@ Außerdem:
 ## 3. Custom Code (Page Settings → Before `</body>`)
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.16.0/logo-particles/quantumbasel.data.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.16.0/logo-particles/kryostat.data.js"></script>
-<script type="module" src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.16.0/logo-particles/logo-particles.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.17.0/logo-particles/quantumbasel.data.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.17.0/logo-particles/kryostat.data.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.17.0/logo-particles/logo-particles.js"></script>
 ```
 
 Die Data-Datei muss **vor** dem Modul geladen werden.
@@ -88,7 +88,7 @@ Die Data-Datei muss **vor** dem Modul geladen werden.
 | `data-lp-cursor-size` | `1` | Größe der Cursor-Wolke |
 | `data-lp-cursor-count` | `320` | Anzahl Partikel der Cursor-Wolke |
 | `data-lp-cursor-fade` | aus | `true` = Cursor beim Scrollen ausblenden (altes Verhalten). Standard: bleibt über dem ganzen Hero |
-| `data-lp-cursor-area` | – | Auf beliebigen Sections: Partikel-Cursor auch dort zeigen. Nur sichtbar, wo die Section transparent ist (Cursor liegt hinter dem Content) |
+| `data-lp-cursor-area` | – | Auf beliebigen Sections: Partikel-Cursor auch dort zeigen |
 | `data-lp-blend` | `1` | Wie stark Loop-Partikel unter dem Cursor verwirbeln und weich verschwimmen (0 = nur ausweichen wie bis v1.5) |
 | `data-lp-tilt-length` | `1` | Scroll-Strecke (in Bildschirmhöhen), über die das Logo kippt und schrumpft |
 | `data-lp-dissolve-trigger` | – | Auflösung startet, sobald diese Scroll-Distanz (Bildschirmhöhen) überschritten ist, und läuft dann zeitbasiert ab; beim Zurückscrollen setzt sich das Logo wieder zusammen. Ersetzt `dissolve-start`/`dissolve-length` |
@@ -136,7 +136,7 @@ Ergänzt Baselines `nav-theme`, ohne Baseline zu ändern. Die Section hinter der
 Einbinden (Before `</body>`, nach Baseline):
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.16.0/nav-bg/nav-bg.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.17.0/nav-bg/nav-bg.js"></script>
 ```
 
 Bei offenem Dropdown/Menü (`data-nav-open`) zeigt die Leiste die Farbe der aktuellen Section. `window.NavBg.refresh()` liest die Sections neu ein (z. B. nach Page-Transitions).

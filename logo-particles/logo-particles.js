@@ -78,6 +78,7 @@ function init() {
   const css = document.createElement('style');
   css.textContent = `
     .lp-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+    .lp-cursor-canvas{position:fixed;inset:0;z-index:9997;pointer-events:none}
     .lp-canvas canvas{display:block;width:100%;height:100%}
     [data-logo-particles="hero"]{touch-action:pan-y;-webkit-user-select:none;user-select:none}
     .lp-cursor-label{position:fixed;left:0;top:0;z-index:9998;pointer-events:none;opacity:0;will-change:transform;
@@ -425,11 +426,20 @@ function init() {
     const cPts = new THREE.Points(cGeo, cMat); cPts.frustumCulled = false;
     const cScene = new THREE.Scene(); cScene.add(cPts);
     const cCam = new THREE.OrthographicCamera(0, innerWidth, 0, innerHeight, -1, 1);   // pixel space, y down
+    // own canvas on top of the page, so the cursor sits above text (pointer-events: none)
+    let cRenderer = null, cWrap = null;
+    try {
+      cRenderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
+      cRenderer.setPixelRatio(DPR); cRenderer.setClearColor(0x000000, 0); cRenderer.autoClear = false;
+      cRenderer.setSize(innerWidth, innerHeight);
+      cWrap = document.createElement('div'); cWrap.className = 'lp-cursor-canvas'; cWrap.setAttribute('aria-hidden', 'true');
+      cWrap.appendChild(cRenderer.domElement); document.body.appendChild(cWrap);
+    } catch (e) { cRenderer = null; }   // fallback: draw into the main canvas (behind content)
     const label = document.createElement('span');
     label.className = 'lp-cursor-label'; label.setAttribute('aria-hidden', 'true'); label.textContent = cursorLabelText;
     if (cursorLabelText) document.body.append(label);
     const hx = new Float32Array(HIST), hy = new Float32Array(HIST);
-    cur = { CS_: CS, P, CN, HIST, hx, hy, cPos, cSize, cAlpha, aPos, aSz, aAl, cGeo, cMat, cScene, cCam, label,
+    cur = { CS_: CS, P, CN, HIST, hx, hy, cPos, cSize, cAlpha, aPos, aSz, aAl, cGeo, cMat, cScene, cCam, label, cRenderer, drawn: false,
             x: innerWidth / 2, y: innerHeight / 2, tx: innerWidth / 2, ty: innerHeight / 2,
             vis: 0, want: 0, squeeze: 0, spin: 1, burst: 0, fresh: true };
     // cursor shows over the hero and over any element with data-lp-cursor-area (e.g. the next section)
@@ -451,9 +461,11 @@ function init() {
     addEventListener('pointermove', onCurMove);
     addEventListener('pointerdown', onCurDown);
     document.addEventListener('mouseleave', onCurLeave);
-    cur.resize = () => { cCam.right = innerWidth; cCam.bottom = innerHeight; cCam.updateProjectionMatrix(); };
+    cur.resize = () => { cCam.right = innerWidth; cCam.bottom = innerHeight; cCam.updateProjectionMatrix();
+      if (cRenderer) cRenderer.setSize(innerWidth, innerHeight); };
     cur.off = () => { removeEventListener('scroll', onCurScroll); removeEventListener('pointermove', onCurMove); removeEventListener('pointerdown', onCurDown);
-      document.removeEventListener('mouseleave', onCurLeave); label.remove(); cGeo.dispose(); cMat.dispose(); };
+      document.removeEventListener('mouseleave', onCurLeave); label.remove();
+      if (cRenderer) { cRenderer.dispose(); cWrap.remove(); } cGeo.dispose(); cMat.dispose(); };
   }
   function drawCursor(dt, k, scrollFade) {
     if (!cur) return;
@@ -779,7 +791,14 @@ function init() {
     updateInviewOut(y);
     renderer.clear();
     renderer.render(scene, camera);
-    if (cur && cur.cMat.uniforms.uVis.value > 0.003) renderer.render(cur.cScene, cur.cCam);
+    if (cur) {
+      const show = cur.cMat.uniforms.uVis.value > 0.003;
+      if (cur.cRenderer) {
+        if (show || cur.drawn) cur.cRenderer.clear();
+        if (show) cur.cRenderer.render(cur.cScene, cur.cCam);
+        cur.drawn = show;
+      } else if (show) renderer.render(cur.cScene, cur.cCam);
+    }
     raf = requestAnimationFrame(frame);
   }
   raf = requestAnimationFrame(frame);
