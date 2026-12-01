@@ -39,6 +39,8 @@
  *     Trigger-Modus: data-lp-morph-duration="1.2" (s), data-lp-morph-hold="0.8" (s) – danach Explosion
  *     Scroll-Modus:  data-lp-morph-start / data-lp-morph-length (vh)
  *     data-lp-morph-scale="0.78" (Größe der Zielform), data-lp-morph="false" (aus)
+ *     data-lp-morph-x="-0.25" horizontale Position der Zielform, Anteil der Viewport-Breite
+ *       (-0.25 = Mitte bei 25 % von links, 0 = zentriert); Mobile: data-lp-morph-x-mobile (Default 0)
  *   data-lp-offset-y="0"  (Logo verschieben, Anteil der Bildschirmhöhe, + = nach oben)
  *   data-lp-scale="1"     (Logo-Größe)
  *   Beide auch mit eigenem Mobile-Wert: data-lp-offset-y-mobile, data-lp-scale-mobile (< 768 px)
@@ -193,7 +195,7 @@ function init() {
     dissolveStart: opt('dissolve-start', 0.9), dissolveLength: Math.max(0.05, opt('dissolve-length', 1))
   };
   const uniforms = {
-    uTime: { value: 0 }, uIntro: { value: reduced ? 1 : 0 }, uDissolve: { value: 0 }, uMorphH: { value: HAS_MORPH ? opt('morph-scale', 0.78) : 1 },
+    uTime: { value: 0 }, uIntro: { value: reduced ? 1 : 0 }, uDissolve: { value: 0 }, uMorphX: { value: HAS_MORPH ? optR('morph-x', isMobile ? 0 : -0.25) : 0 },
     uMouse: { value: new THREE.Vector2(0, 0) }, uMouseB: { value: new THREE.Vector2(0, 0) }, uMousePresence: { value: 0 },
     uMouseAmt: { value: settings.mouse }, uAspect: { value: 1 }, uScale: { value: DPR }, uSize: { value: settings.size },
     uGlow: { value: settings.glow }, uJitter: { value: settings.shimmer }, uFlowTime: { value: 0 },
@@ -205,7 +207,7 @@ function init() {
     blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor,
     vertexShader: /* glsl */`
       attribute vec3 aStart; attribute vec3 aScatter; attribute vec3 aColor; attribute float aT; attribute vec4 aRand; attribute vec3 aMorph;
-      uniform float uTime, uIntro, uDissolve, uAspect, uScale, uSize, uMouseAmt, uJitter, uFlowTime, uLayer, uShimmerTime, uPulse, uMorph, uMorphH;
+      uniform float uTime, uIntro, uDissolve, uAspect, uScale, uSize, uMouseAmt, uJitter, uFlowTime, uLayer, uShimmerTime, uPulse, uMorph, uMorphX;
       uniform vec2 uMouse, uMouseB; uniform float uMousePresence, uBlend;
       varying vec3 vColor; varying float vAlpha; varying float vPulse; varying float vBlur;
       float ease(float x){ return 1.0 - pow(1.0 - clamp(x,0.,1.), 3.0); }
@@ -223,13 +225,12 @@ function init() {
         vec3 p = mix(swirl, shape, local);
 
         // Scroll dissolve into ambient field
-        // with morph shape: dissolve sweeps from bottom to top (slight randomness keeps the edge soft)
-        float yo = clamp(aMorph.y / uMorphH * 0.5 + 0.5, 0.0, 1.0);
-        float key = mix(aRand.w, yo * 0.85 + aRand.w * 0.15, mo);
-        float d = smoothstep(key * 0.6, key * 0.6 + 0.4, uDissolve);
+        float d = smoothstep(aRand.w * 0.55, aRand.w * 0.55 + 0.45, uDissolve);
         p = mix(p, aScatter, d);
 
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        // morph shape sits horizontally offset (share of viewport width), released again on dissolve
+        mv.x += 2.0 * uMorphX * mo * (1.0 - d) * (-mv.z) / projectionMatrix[0][0];
         vec4 clip = projectionMatrix * mv;
 
         // Mouse: local "uncertainty" – particles near the cursor get pushed apart

@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.13.0
+
+- Kryostat sitzt links im Viewport (Platz für Text rechts), Position per `data-lp-morph-x` / `data-lp-morph-x-mobile`
+- Explosion wieder wie vorher (zufällig verteilt statt von unten nach oben)
+
 ## v1.12.0
 
 - Neu: Morph vor der Explosion – Partikel formen eine zweite Zielform (`window.LOGO_PARTICLES_MORPH`), hier den Kryostaten aus `kryostat.data.js`. Farbverlauf des Loops wird zu Bändern von oben nach unten, Szene richtet sich dabei gerade aus
