@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.15.0
+
+- Neu: `logo-wall/logo-wall.js` (Logo Wall Cycle), pausiert außerhalb des Viewports und solange der Kryostat-Text-Layer ausgeblendet ist
+
 ## v1.14.1
 
 - Fix: Elemente im Text-Layer (z. B. Subline) waren beim Laden kurz sichtbar
