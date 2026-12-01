@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.14.1
+
+- Fix: Elemente im Text-Layer (z. B. Subline) waren beim Laden kurz sichtbar
+
 ## v1.14.0
 
 - Neu: Text-Layer `data-logo-particles="morph-text"` – blendet neben dem Kryostaten ein, solange er steht (`data-lp-mt="words"` / `data-lp-mt`, `data-lp-mt-at`). Head-Snippet ergänzt

@@ -99,6 +99,7 @@ function init() {
     html.lp-text-out .lp-word{transform:translateY(-.35em)}
     html.lp-text-out [data-logo-particles="reveal"]{transform:translateY(-14px)}
     [data-logo-particles="morph-text"]{pointer-events:none}
+    html.lp-mt-init [data-logo-particles="morph-text"],html.lp-mt-init .lp-mt-el,html.lp-mt-init .lp-mword{transition:none!important}
     [data-logo-particles="morph-text"].lp-mt-in{pointer-events:auto}
     .lp-mt-el,.lp-mword{transition:opacity 1.1s cubic-bezier(.2,.7,.2,1),transform 1.1s cubic-bezier(.2,.7,.2,1),filter 1.1s cubic-bezier(.2,.7,.2,1);transition-delay:var(--lp-md,0ms)}
     .lp-mword{display:inline-block}
@@ -545,7 +546,12 @@ function init() {
       t += 90;
     });
   });
-  document.documentElement.classList.add('lp-mt-ready');
+  // start hidden without transition (otherwise existing elements fade out visibly on load)
+  if (morphTexts.length) {
+    const html = document.documentElement;
+    html.classList.add('lp-mt-init'); void document.body.offsetWidth;
+    requestAnimationFrame(() => { html.classList.remove('lp-mt-init'); html.classList.add('lp-mt-ready'); });
+  } else document.documentElement.classList.add('lp-mt-ready');
   const MT_AT = opt('mt-at', 0.85);
 
   // In-view reveal for content outside the hero (same style as the hero text):
