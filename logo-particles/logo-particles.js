@@ -16,7 +16,7 @@
  *                                             Reihenfolge = DOM-Reihenfolge, gestaffelt; data-lp-delay="ms" überschreibt
  *            [data-logo-particles="morph-text"] optional – Text-Layer zum Kryostaten (z. B. position:fixed rechts):
  *                                             blendet ein, sobald der Kryostat steht, und aus, sobald die Explosion
- *                                             beginnt (rückwärts beim Hochscrollen). Darin: data-lp-mt="words" =
+ *                                             beginnt (raus nach oben; rückwärts beim Hochscrollen). Darin: data-lp-mt="words" =
  *                                             Wort für Wort, data-lp-mt = ganzes Element; ohne markierte Kinder
  *                                             blendet der ganze Layer. data-lp-mt-at="0.85" = ab welchem Morph-Anteil
  *            [data-lp-inview="words"] / [data-lp-inview]  beliebige Elemente außerhalb des Heros: gleicher Stil,
@@ -111,6 +111,8 @@ function init() {
     [data-logo-particles="morph-text"]:not(.lp-mt-in) .lp-mword{transform:translateY(.45em)}
     [data-logo-particles="morph-text"]:not(.lp-mt-in) .lp-mt-el,[data-logo-particles="morph-text"].lp-mt-el:not(.lp-mt-in){transform:translateY(24px)}
     [data-logo-particles="morph-text"].lp-mt-el:not(.lp-mt-in){opacity:0;filter:blur(8px);transition-duration:.6s}
+    [data-logo-particles="morph-text"].lp-mt-up:not(.lp-mt-in) .lp-mword{transform:translateY(-.45em)}
+    [data-logo-particles="morph-text"].lp-mt-up:not(.lp-mt-in) .lp-mt-el,[data-logo-particles="morph-text"].lp-mt-el.lp-mt-up:not(.lp-mt-in){transform:translateY(-24px)}
     [data-lp-inview]:not([data-lp-inview="words"]),.lp-iword{transition:opacity 1.1s cubic-bezier(.2,.7,.2,1),transform 1.1s cubic-bezier(.2,.7,.2,1),filter 1.1s cubic-bezier(.2,.7,.2,1);transition-delay:var(--lp-id,0ms)}
     .lp-iword{display:inline-block}
     html.lp-iv-ready [data-lp-inview]:not([data-lp-inview="words"]):not(.lp-iv-in){opacity:0;transform:translateY(24px);filter:blur(8px)}
@@ -756,7 +758,11 @@ function init() {
     uniforms.uMorph.value = mo;
     if (morphTexts.length) {
       const show = HAS_MORPH && mo >= MT_AT && p2 < 0.02;
-      morphTexts.forEach(b => { if (b.classList.contains('lp-mt-in') !== show) b.classList.toggle('lp-mt-in', show); });
+      const up = p2 >= 0.02;   // hidden by the explosion -> leave upwards; before the morph -> wait below
+      morphTexts.forEach(b => {
+        if (b.classList.contains('lp-mt-in') !== show) b.classList.toggle('lp-mt-in', show);
+        if (!show && b.classList.contains('lp-mt-up') !== up) b.classList.toggle('lp-mt-up', up);
+      });
     }
 
     // viscous follow (frame-rate independent)

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.17.1
+
+- Text-Layer neben dem Kryostaten blendet bei der Explosion nach oben aus (vorher nach unten)
+
 ## v1.17.0
 
 - Partikel-Cursor liegt jetzt über dem Content (eigener Canvas, z-index 9997, klickt nicht mit). Über Links/Buttons verschwindet er weiterhin. `data-lp-cursor-area` funktioniert damit auch auf Sections mit Hintergrund
