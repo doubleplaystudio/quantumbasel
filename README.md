@@ -20,8 +20,8 @@ WebGL-Partikel-Hero (Three.js). Die Logo-Form kommt aus `quantumbasel.data.js`, 
 Die Partikeldaten sind ca. 210 KB groß und passen damit nicht in Webflows Custom-Code-Felder (Limit: 50.000 Zeichen). Beide Dateien liegen in diesem Repo und werden per jsDelivr über ein Release-Tag geladen:
 
 ```
-https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.15.1/logo-particles/logo-particles.js
-https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.15.1/logo-particles/quantumbasel.data.js
+https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.15.2/logo-particles/logo-particles.js
+https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.15.2/logo-particles/quantumbasel.data.js
 ```
 
 Three.js lädt das Modul selbst von jsDelivr (v0.170, gepinnt).
@@ -50,9 +50,9 @@ Außerdem:
 ## 3. Custom Code (Page Settings → Before `</body>`)
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.15.1/logo-particles/quantumbasel.data.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.15.1/logo-particles/kryostat.data.js"></script>
-<script type="module" src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.15.1/logo-particles/logo-particles.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.15.2/logo-particles/quantumbasel.data.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.15.2/logo-particles/kryostat.data.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.15.2/logo-particles/logo-particles.js"></script>
 ```
 
 Die Data-Datei muss **vor** dem Modul geladen werden.
@@ -134,7 +134,7 @@ Ergänzt Baselines `nav-theme`, ohne Baseline zu ändern. Die Section hinter der
 Einbinden (Before `</body>`, nach Baseline):
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.15.1/nav-bg/nav-bg.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.15.2/nav-bg/nav-bg.js"></script>
 ```
 
 Bei offenem Dropdown/Menü (`data-nav-open`) zeigt die Leiste die Farbe der aktuellen Section. `window.NavBg.refresh()` liest die Sections neu ein (z. B. nach Page-Transitions).
@@ -150,23 +150,3 @@ Bei offenem Dropdown/Menü (`data-nav-open`) zeigt die Leiste die Farbe der aktu
 - Reihenfolge = DOM-Reihenfolge, `data-lp-delay="ms"` überschreibt
 - Keine eigene Opacity auf die markierten Elemente setzen (Farbe mit Alpha statt Opacity), sonst bleiben sie sichtbar
 
-
-## Logo Wall (logo-wall/logo-wall.js)
-
-Logos tauschen sich nacheinander aus (basiert auf Osmo "Logo Wall Cycle"). Braucht GSAP (Baseline), nach Baseline laden:
-
-```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.15.1/logo-wall/logo-wall.js"></script>
-```
-
-- `data-logo-wall-cycle-init` Wrapper → `data-logo-wall-list` → `data-logo-wall-item` (Slot) → optional `data-logo-wall-target-parent` → `data-logo-wall-target` (Logo)
-- Anzahl sichtbarer Slots steuerst du im Projekt-CSS, alle weiteren Items bilden den Logo-Pool:
-
-```css
-[data-logo-wall-list] [data-logo-wall-item]:nth-child(n+9) { display: none; }
-@media screen and (max-width: 991px) {
-  [data-logo-wall-list] [data-logo-wall-item]:nth-child(n+7) { display: none; }
-}
-```
-- Optionen am Wrapper: `data-logo-wall-shuffle="false"`, `data-logo-wall-delay="1.5"`, `data-logo-wall-duration="0.9"`
-- Läuft nur, wenn sichtbar (Viewport, Tab aktiv, im Kryostat-Text-Layer nur solange dieser eingeblendet ist)

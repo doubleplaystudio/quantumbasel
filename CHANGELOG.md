@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.15.2
+
+- Logo Wall wieder entfernt, wird projektlokal in Webflow eingebunden
+
 ## v1.15.1
 
 - Logo Wall: Slot-CSS nicht mehr im Script, Anzahl sichtbarer Logos steuert das Projekt-CSS
