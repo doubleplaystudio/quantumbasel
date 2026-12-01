@@ -5,7 +5,8 @@
  * Markup:
  *   [data-logo-wall-cycle-init]         Wrapper
  *     [data-logo-wall-list]             Liste
- *       [data-logo-wall-item]           Slot (ab Slot 9 versteckt, unter 992 px ab Slot 7)
+ *       [data-logo-wall-item]           Slot. Wie viele sichtbar sind, steuert das Projekt-CSS (display:none
+ *                                       auf überzähligen Items, z. B. per :nth-child) – das Script zählt nur sichtbare
  *         [data-logo-wall-target-parent] optional – Element, in das das Logo kommt
  *           [data-logo-wall-target]     das Logo (Bild/SVG). Mehr Items als sichtbare Slots = Logo-Pool
  *
@@ -19,12 +20,6 @@
  * Braucht GSAP (kommt über Baseline).
  */
 (function () {
-  const css = document.createElement('style');
-  css.textContent =
-    '[data-logo-wall-list] [data-logo-wall-item]:nth-child(n+9){display:none}' +
-    '@media screen and (max-width:991px){[data-logo-wall-list] [data-logo-wall-item]:nth-child(n+7){display:none}}';
-  document.head.appendChild(css);
-
   function initLogoWallCycle() {
     if (typeof gsap === 'undefined') { console.warn('[LogoWall] GSAP fehlt'); return; }
 
