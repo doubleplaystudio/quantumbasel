@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.16.0
+
+- Partikel-Cursor bleibt beim Scrollen über dem ganzen Hero sichtbar (vorher nach kurzer Scroll-Strecke weg); altes Verhalten per `data-lp-cursor-fade="true"`
+- Neu: `data-lp-cursor-area` zeigt den Cursor auch über anderen Elementen
+- Cursor reagiert auch beim Scrollen mit ruhender Maus
+
 ## v1.15.2
 
 - Logo Wall wieder entfernt, wird projektlokal in Webflow eingebunden

@@ -34,6 +34,8 @@
  *   data-lp-cursor-trail="1"   wie stark die Wolke dem Zeiger nachzieht (höher = träger)
  *   data-lp-cursor-size="1"     Größe der Cursor-Wolke
  *   data-lp-cursor-count="320"  Anzahl Partikel der Cursor-Wolke
+ *   data-lp-cursor-fade="true"  Cursor beim Scrollen wie früher ausblenden (Default: bleibt über dem ganzen Hero)
+ *   [data-lp-cursor-area]       auf beliebigen Sections/Elementen: Partikel-Cursor auch dort zeigen
  *   data-lp-blend="1"           wie stark Loop-Partikel unter dem Cursor verschwimmen (0 = nur ausweichen)
  *   data-lp-tilt-length="1"     Scroll-Strecke (vh), über die das Logo kippt und schrumpft
  *   data-lp-text-out-at="0.03"  ab dieser Scroll-Distanz (vh) blenden reveal-Texte aus; "off" = nie
@@ -202,7 +204,7 @@ function init() {
     size: opt('size', 1), glow: opt('glow', 1), flow: reduced ? 0 : opt('flow', 1),
     shimmer: reduced ? 0 : opt('shimmer', 1), shimmerSpeed: opt('shimmer-speed', 1), pulse: opt('pulse', 1),
     mouse: opt('mouse', 1), viscosity: opt('viscosity', 1),
-    offsetY: optR('offset-y', 0), scale: optR('scale', 1), blend: opt('blend', 1),
+    cursorScrollFade: hero.getAttribute('data-lp-cursor-fade') === 'true', offsetY: optR('offset-y', 0), scale: optR('scale', 1), blend: opt('blend', 1),
     tiltLength: Math.max(0.05, opt('tilt-length', 1)), textOutAt: opt('text-out-at', 0.03),
     dissolveTrigger: opt('dissolve-trigger', NaN), dissolveDuration: Math.max(0.1, opt('dissolve-duration', 1.4)),
     morphDuration: Math.max(0.1, opt('morph-duration', 1.2)), morphHold: Math.max(0, opt('morph-hold', 0.8)),
@@ -430,12 +432,19 @@ function init() {
     cur = { CS_: CS, P, CN, HIST, hx, hy, cPos, cSize, cAlpha, aPos, aSz, aAl, cGeo, cMat, cScene, cCam, label,
             x: innerWidth / 2, y: innerHeight / 2, tx: innerWidth / 2, ty: innerHeight / 2,
             vis: 0, want: 0, squeeze: 0, spin: 1, burst: 0, fresh: true };
+    // cursor shows over the hero and over any element with data-lp-cursor-area (e.g. the next section)
+    const updWant = t => {
+      cur.want = (t && t.closest && t.closest('[data-logo-particles="hero"],[data-lp-cursor-area]') && !t.closest(NO_DRAG)) ? 1 : 0;
+      if (cur.vis < 0.01 && cur.want) { cur.x = cur.tx; cur.y = cur.ty; cur.fresh = true; }   // appear at the mouse
+    };
+    // scrolling moves content under a resting mouse -> re-check what is under the pointer
+    let hasPtr = false;
+    const onCurScroll = () => { if (hasPtr) updWant(document.elementFromPoint(cur.tx, cur.ty)); };
+    addEventListener('scroll', onCurScroll, { passive: true });
     const onCurMove = e => {
       if (e.pointerType !== 'mouse') return;
-      cur.tx = e.clientX; cur.ty = e.clientY;
-      const t = e.target;
-      cur.want = (t && t.closest && t.closest('[data-logo-particles="hero"]') && !t.closest(NO_DRAG)) ? 1 : 0;
-      if (cur.vis < 0.01 && cur.want) { cur.x = cur.tx; cur.y = cur.ty; cur.fresh = true; }   // appear at the mouse
+      cur.tx = e.clientX; cur.ty = e.clientY; hasPtr = true;
+      updWant(e.target);
     };
     const onCurLeave = () => { cur.want = 0; };
     const onCurDown = e => { if (cur.want && e.pointerType === 'mouse') cur.burst = 1; };
@@ -443,7 +452,7 @@ function init() {
     addEventListener('pointerdown', onCurDown);
     document.addEventListener('mouseleave', onCurLeave);
     cur.resize = () => { cCam.right = innerWidth; cCam.bottom = innerHeight; cCam.updateProjectionMatrix(); };
-    cur.off = () => { removeEventListener('pointermove', onCurMove); removeEventListener('pointerdown', onCurDown);
+    cur.off = () => { removeEventListener('scroll', onCurScroll); removeEventListener('pointermove', onCurMove); removeEventListener('pointerdown', onCurDown);
       document.removeEventListener('mouseleave', onCurLeave); label.remove(); cGeo.dispose(); cMat.dispose(); };
   }
   function drawCursor(dt, k, scrollFade) {
@@ -766,7 +775,7 @@ function init() {
     const hintOp = Math.max(0, uniforms.uIntro.value - 0.8) * 5 * (1 - Math.min(1, p1 * 6));
     for (const h of hints) h.style.opacity = hintOp;
 
-    drawCursor(dt, k, Math.max(0, 1 - p1 * 2.5));
+    drawCursor(dt, k, settings.cursorScrollFade ? Math.max(0, 1 - p1 * 2.5) : 1);
     updateInviewOut(y);
     renderer.clear();
     renderer.render(scene, camera);
