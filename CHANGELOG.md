@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.18.0
+
+- Mobile: Kryostat morpht nach unten statt nach links (Platz für Text oben), größer skaliert
+- Neu: `data-lp-morph-y` / `-mobile` (vertikale Position), `data-lp-morph-scale-mobile`
+
 ## v1.17.1
 
 - Text-Layer neben dem Kryostaten blendet bei der Explosion nach oben aus (vorher nach unten)

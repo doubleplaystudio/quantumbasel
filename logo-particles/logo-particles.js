@@ -45,7 +45,9 @@
  *   Morph (optional, z. B. Kryostat): window.LOGO_PARTICLES_MORPH aus <form>.data.js vor dem Modul laden.
  *     Trigger-Modus: data-lp-morph-duration="1.2" (s), data-lp-morph-hold="0.8" (s) – danach Explosion
  *     Scroll-Modus:  data-lp-morph-start / data-lp-morph-length (vh)
- *     data-lp-morph-scale="0.78" (Größe der Zielform), data-lp-morph="false" (aus)
+ *     data-lp-morph-scale="0.78" (Größe der Zielform; Mobile: -mobile, Default 1.1), data-lp-morph="false" (aus)
+ *     data-lp-morph-y="0" vertikale Position der Zielform, Anteil der Viewport-Höhe (positiv = nach unten);
+ *       Mobile: data-lp-morph-y-mobile (Default 0.15 → Platz für Text oben)
  *     data-lp-morph-x="-0.25" horizontale Position der Zielform, Anteil der Viewport-Breite
  *       (-0.25 = Mitte bei 25 % von links, 0 = zentriert); Mobile: data-lp-morph-x-mobile (Default 0)
  *   data-lp-offset-y="0"  (Logo verschieben, Anteil der Bildschirmhöhe, + = nach oben)
@@ -189,7 +191,7 @@ function init() {
   const HAS_MORPH = Array.isArray(morphSrc) && morphSrc.length > 20 && hero.getAttribute('data-lp-morph') !== 'false';
   const aMorph = new Float32Array(COUNT * 3);
   if (HAS_MORPH) {
-    const MS = opt('morph-scale', 0.78);
+    const MS = optR('morph-scale', isMobile ? 1.1 : 0.78);
     const mp = [];
     for (let j = 0; j < morphSrc.length; j += 2) mp.push([morphSrc[j] / 1000 * MS, morphSrc[j + 1] / 1000 * MS]);
     mp.sort((a, b) => b[1] - a[1]);                       // top -> bottom
@@ -215,7 +217,7 @@ function init() {
     dissolveStart: opt('dissolve-start', 0.9), dissolveLength: Math.max(0.05, opt('dissolve-length', 1))
   };
   const uniforms = {
-    uTime: { value: 0 }, uIntro: { value: reduced ? 1 : 0 }, uDissolve: { value: 0 }, uMorphX: { value: HAS_MORPH ? optR('morph-x', isMobile ? 0 : -0.25) : 0 },
+    uTime: { value: 0 }, uIntro: { value: reduced ? 1 : 0 }, uDissolve: { value: 0 }, uMorphX: { value: HAS_MORPH ? optR('morph-x', isMobile ? 0 : -0.25) : 0 }, uMorphY: { value: HAS_MORPH ? optR('morph-y', isMobile ? 0.15 : 0) : 0 },
     uMouse: { value: new THREE.Vector2(0, 0) }, uMouseB: { value: new THREE.Vector2(0, 0) }, uMousePresence: { value: 0 },
     uMouseAmt: { value: settings.mouse }, uAspect: { value: 1 }, uScale: { value: DPR }, uSize: { value: settings.size },
     uGlow: { value: settings.glow }, uJitter: { value: settings.shimmer }, uFlowTime: { value: 0 },
@@ -227,7 +229,7 @@ function init() {
     blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor,
     vertexShader: /* glsl */`
       attribute vec3 aStart; attribute vec3 aScatter; attribute vec3 aColor; attribute float aT; attribute vec4 aRand; attribute vec3 aMorph;
-      uniform float uTime, uIntro, uDissolve, uAspect, uScale, uSize, uMouseAmt, uJitter, uFlowTime, uLayer, uShimmerTime, uPulse, uMorph, uMorphX;
+      uniform float uTime, uIntro, uDissolve, uAspect, uScale, uSize, uMouseAmt, uJitter, uFlowTime, uLayer, uShimmerTime, uPulse, uMorph, uMorphX, uMorphY;
       uniform vec2 uMouse, uMouseB; uniform float uMousePresence, uBlend;
       varying vec3 vColor; varying float vAlpha; varying float vPulse; varying float vBlur;
       float ease(float x){ return 1.0 - pow(1.0 - clamp(x,0.,1.), 3.0); }
@@ -251,6 +253,7 @@ function init() {
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         // morph shape sits horizontally offset (share of viewport width), released again on dissolve
         mv.x += 2.0 * uMorphX * mo * (1.0 - d) * (-mv.z) / projectionMatrix[0][0];
+        mv.y -= 2.0 * uMorphY * mo * (1.0 - d) * (-mv.z) / projectionMatrix[1][1];   // positive = down
         vec4 clip = projectionMatrix * mv;
 
         // Mouse: local "uncertainty" – particles near the cursor get pushed apart
