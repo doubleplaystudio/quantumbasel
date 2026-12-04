@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.19.1
+
+- Wechsel-Modus: Texte wechseln sauber nacheinander (erst raus, dann rein) – keine Lücke, keine Überlagerung
+
 ## v1.19.0
 
 - Neu: Wechsel-Modus `data-lp-cycle-mobile="5"` – Logo und Kryostat wechseln alle N Sekunden (Hero-Text ↔ Kryostat-Text), Scrollen löst die Partikel direkt auf, kein Kippen

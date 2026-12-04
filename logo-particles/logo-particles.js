@@ -715,7 +715,7 @@ function init() {
 
   /* ---------- loop ---------- */
   const clock = new THREE.Clock();
-  let smoothScroll = 0, raf = 0, alive = true, textReturnT = 0, timelineT = 0, dissolveOn = false, cycleT = 0, cycleMo = 0, cycleState = 0;
+  let smoothScroll = 0, raf = 0, alive = true, textReturnT = 0, timelineT = 0, dissolveOn = false, cycleT = 0, cycleMo = 0, cycleState = 0, cycleSince = 99;
   function frame() {
     if (!alive) return;
     const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
@@ -731,19 +731,22 @@ function init() {
     const target = y / innerHeight;
     smoothScroll += (target - smoothScroll) * (reduced ? 1 : (l ? 0.3 : 0.08));
     // cycle mode (e.g. mobile): logo <-> target shape every N seconds, scrolling only dissolves (no tilt)
-    const CYCLE = HAS_MORPH && settings.cycle > 0;
+    const CYCLE = HAS_MORPH && settings.cycle > 0, CYCLE_GAP = 0.55;
     const p1 = CYCLE ? 0 : Math.min(1, smoothScroll / settings.tiltLength);
     const p1ui = Math.min(1, smoothScroll / settings.tiltLength);
     if (CYCLE) {
       if (uniforms.uIntro.value >= 1 && y / innerHeight < 0.02) {
         cycleT += dt;
-        cycleState = Math.floor(cycleT / settings.cycle) % 2;
+        const ns = Math.floor(cycleT / settings.cycle) % 2;
+        if (ns !== cycleState) { cycleState = ns; cycleSince = 0; }
       }
+      cycleSince += dt;
       cycleMo = Math.max(0, Math.min(1, cycleMo + (cycleState ? 1 : -1) * dt / settings.morphDuration));
     }
     // headline / subline / button fade out as soon as the user starts scrolling (raw scroll, no lag)
     if (!isNaN(settings.textOutAt)) {
-      const out = y / innerHeight > settings.textOutAt || (CYCLE && cycleState === 1);
+      // cycle: the outgoing text leaves first, the incoming one follows after CYCLE_GAP (no overlap, no empty pause)
+      const out = y / innerHeight > settings.textOutAt || (CYCLE && (cycleState === 1 || cycleSince < CYCLE_GAP));
       const html = document.documentElement;
       if (out !== html.classList.contains('lp-text-out')) {
         html.classList.toggle('lp-text-out', out);
@@ -777,7 +780,7 @@ function init() {
     uniforms.uDissolve.value = p2;
     uniforms.uMorph.value = mo;
     if (morphTexts.length) {
-      const show = HAS_MORPH && mo >= MT_AT && p2 < 0.02;
+      const show = CYCLE ? (cycleState === 1 && cycleSince >= CYCLE_GAP && p2 < 0.02) : (HAS_MORPH && mo >= MT_AT && p2 < 0.02);
       const up = p2 >= 0.02 || CYCLE;   // hidden by the explosion -> leave upwards; before the morph -> wait below
       morphTexts.forEach(b => {
         if (b.classList.contains('lp-mt-in') !== show) b.classList.toggle('lp-mt-in', show);
