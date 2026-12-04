@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.21.0
+
+- Mobile: feinere Partikel (Default 70 % der Desktop-Größe), eigener Wert über `data-lp-size-mobile`
+- Zustands-Indikator blendet beim Laden sanft mit dem Intro ein (kein Aufblitzen)
+
 ## v1.20.0
 
 - Neu: Zustands-Indikator `data-logo-particles="cycle-indicator"` für den Wechsel-Modus (Fortschrittsbalken je Zustand, Tippen springt um)

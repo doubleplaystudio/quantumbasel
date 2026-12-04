@@ -56,6 +56,7 @@
  *       Mobile: data-lp-morph-y-mobile (Default 0.15 → Platz für Text oben)
  *     data-lp-morph-x="-0.25" horizontale Position der Zielform, Anteil der Viewport-Breite
  *       (-0.25 = Mitte bei 25 % von links, 0 = zentriert); Mobile: data-lp-morph-x-mobile (Default 0)
+ *   data-lp-size-mobile         Partikelgröße auf Mobile (Default: 70 % von data-lp-size)
  *   data-lp-offset-y="0"  (Logo verschieben, Anteil der Bildschirmhöhe, + = nach oben)
  *   data-lp-scale="1"     (Logo-Größe)
  *   Beide auch mit eigenem Mobile-Wert: data-lp-offset-y-mobile, data-lp-scale-mobile (< 768 px)
@@ -109,8 +110,11 @@ function init() {
       transition-duration:.6s;transition-delay:var(--lp-od,0ms)}
     html.lp-text-out .lp-word{transform:translateY(-.35em)}
     html.lp-text-out [data-logo-particles="reveal"]{transform:translateY(-14px)}
-    [data-logo-particles="cycle-indicator"]{display:flex;gap:6px;transition:opacity .4s}
+    [data-logo-particles="cycle-indicator"]{display:flex;gap:6px}
     [data-logo-particles="cycle-indicator"].lp-ci-off{opacity:0;pointer-events:none}
+    html:not(.lp-intro-done) [data-logo-particles="cycle-indicator"]{opacity:0;translate:0 6px}
+    [data-logo-particles="cycle-indicator"]{transition:opacity .9s ease .35s,translate .9s cubic-bezier(.2,.7,.2,1) .35s}
+    [data-logo-particles="cycle-indicator"].lp-ci-off{transition-delay:0s}
     .lp-ci-seg{position:relative;width:28px;height:14px;padding:6px 0;box-sizing:border-box;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
     .lp-ci-seg::before,.lp-ci-seg::after{content:"";position:absolute;left:0;right:0;top:6px;height:2px;border-radius:2px;background:var(--lp-ci-track,rgba(255,255,255,.25))}
     .lp-ci-seg::after{background:var(--lp-ci-fill,#fff);transform-origin:left;transform:scaleX(var(--p,0))}
@@ -217,7 +221,8 @@ function init() {
   geo.setAttribute('aMorph', new THREE.BufferAttribute(aMorph, 3));
 
   const settings = {
-    size: opt('size', 1), glow: opt('glow', 1), flow: reduced ? 0 : opt('flow', 1),
+    // mobile: finer particles by default (70 % of the desktop size), own value via data-lp-size-mobile
+    size: isMobile ? opt('size-mobile', opt('size', 1) * 0.7) : opt('size', 1), glow: opt('glow', 1), flow: reduced ? 0 : opt('flow', 1),
     shimmer: reduced ? 0 : opt('shimmer', 1), shimmerSpeed: opt('shimmer-speed', 1), pulse: opt('pulse', 1),
     mouse: opt('mouse', 1), viscosity: opt('viscosity', 1),
     cursorScrollFade: hero.getAttribute('data-lp-cursor-fade') === 'true', offsetY: optR('offset-y', 0), scale: optR('scale', 1), blend: opt('blend', 1),
@@ -597,6 +602,9 @@ function init() {
   // Cycle indicator: [data-logo-particles="cycle-indicator"] gets one segment per state (tap = jump to that state)
   const cycleInds = [...document.querySelectorAll('[data-logo-particles="cycle-indicator"]')].map(box => {
     box.innerHTML = '';
+    // start hidden without a fade-out flash, then let the CSS fade it in with the intro
+    box.style.transition = 'none'; void box.offsetWidth;
+    requestAnimationFrame(() => requestAnimationFrame(() => { box.style.transition = ''; }));
     return [0, 1].map(i => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'lp-ci-seg';
       b.setAttribute('aria-label', i ? (box.getAttribute('data-lp-label-2') || 'State 2') : (box.getAttribute('data-lp-label-1') || 'State 1'));
