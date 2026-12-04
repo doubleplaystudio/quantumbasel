@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.19.0
+
+- Neu: Wechsel-Modus `data-lp-cycle-mobile="5"` – Logo und Kryostat wechseln alle N Sekunden (Hero-Text ↔ Kryostat-Text), Scrollen löst die Partikel direkt auf, kein Kippen
+
 ## v1.18.0
 
 - Mobile: Kryostat morpht nach unten statt nach links (Platz für Text oben), größer skaliert

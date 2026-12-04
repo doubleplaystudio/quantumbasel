@@ -46,6 +46,9 @@
  *     Trigger-Modus: data-lp-morph-duration="1.2" (s), data-lp-morph-hold="0.8" (s) – danach Explosion
  *     Scroll-Modus:  data-lp-morph-start / data-lp-morph-length (vh)
  *     data-lp-morph-scale="0.78" (Größe der Zielform; Mobile: -mobile, Default 1.1), data-lp-morph="false" (aus)
+ *     data-lp-cycle-mobile="5"  Mobile: statt Scroll-Ablauf wechseln Logo und Kryostat alle 5 s (Hero-Text ↔ morph-text);
+ *       beim Scrollen lösen sich die Partikel direkt auf (Strecke: data-lp-cycle-dissolve-length-mobile, Default 0.6 vh).
+ *       data-lp-cycle="5" macht dasselbe auf Desktop.
  *     data-lp-morph-y="0" vertikale Position der Zielform, Anteil der Viewport-Höhe (positiv = nach unten);
  *       Mobile: data-lp-morph-y-mobile (Default 0.15 → Platz für Text oben)
  *     data-lp-morph-x="-0.25" horizontale Position der Zielform, Anteil der Viewport-Breite
@@ -211,6 +214,7 @@ function init() {
     mouse: opt('mouse', 1), viscosity: opt('viscosity', 1),
     cursorScrollFade: hero.getAttribute('data-lp-cursor-fade') === 'true', offsetY: optR('offset-y', 0), scale: optR('scale', 1), blend: opt('blend', 1),
     tiltLength: Math.max(0.05, opt('tilt-length', 1)), textOutAt: opt('text-out-at', 0.03),
+    cycle: isMobile ? opt('cycle-mobile', NaN) : opt('cycle', NaN), cycleDissolveLength: Math.max(0.1, optR('cycle-dissolve-length', 0.6)),
     dissolveTrigger: opt('dissolve-trigger', NaN), dissolveDuration: Math.max(0.1, opt('dissolve-duration', 1.4)),
     morphDuration: Math.max(0.1, opt('morph-duration', 1.2)), morphHold: Math.max(0, opt('morph-hold', 0.8)),
     morphStart: opt('morph-start', NaN), morphLength: Math.max(0.05, opt('morph-length', 0.3)),
@@ -711,7 +715,7 @@ function init() {
 
   /* ---------- loop ---------- */
   const clock = new THREE.Clock();
-  let smoothScroll = 0, raf = 0, alive = true, textReturnT = 0, timelineT = 0, dissolveOn = false;
+  let smoothScroll = 0, raf = 0, alive = true, textReturnT = 0, timelineT = 0, dissolveOn = false, cycleT = 0, cycleMo = 0, cycleState = 0;
   function frame() {
     if (!alive) return;
     const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
@@ -726,10 +730,20 @@ function init() {
     const y = l && typeof l.scroll === 'number' ? l.scroll : scrollY;
     const target = y / innerHeight;
     smoothScroll += (target - smoothScroll) * (reduced ? 1 : (l ? 0.3 : 0.08));
-    const p1 = Math.min(1, smoothScroll / settings.tiltLength);
+    // cycle mode (e.g. mobile): logo <-> target shape every N seconds, scrolling only dissolves (no tilt)
+    const CYCLE = HAS_MORPH && settings.cycle > 0;
+    const p1 = CYCLE ? 0 : Math.min(1, smoothScroll / settings.tiltLength);
+    const p1ui = Math.min(1, smoothScroll / settings.tiltLength);
+    if (CYCLE) {
+      if (uniforms.uIntro.value >= 1 && y / innerHeight < 0.02) {
+        cycleT += dt;
+        cycleState = Math.floor(cycleT / settings.cycle) % 2;
+      }
+      cycleMo = Math.max(0, Math.min(1, cycleMo + (cycleState ? 1 : -1) * dt / settings.morphDuration));
+    }
     // headline / subline / button fade out as soon as the user starts scrolling (raw scroll, no lag)
     if (!isNaN(settings.textOutAt)) {
-      const out = y / innerHeight > settings.textOutAt;
+      const out = y / innerHeight > settings.textOutAt || (CYCLE && cycleState === 1);
       const html = document.documentElement;
       if (out !== html.classList.contains('lp-text-out')) {
         html.classList.toggle('lp-text-out', out);
@@ -739,7 +753,10 @@ function init() {
     }
     let p2, mo = 0;
     const easeIO = x => x < 0.5 ? 4 * x ** 3 : 1 - Math.pow(-2 * x + 2, 3) / 2;   // easeInOutCubic
-    if (!isNaN(settings.dissolveTrigger)) {
+    if (CYCLE) {
+      mo = easeIO(cycleMo);
+      p2 = Math.max(0, Math.min(1, smoothScroll / settings.cycleDissolveLength));
+    } else if (!isNaN(settings.dissolveTrigger)) {
       // trigger mode: past the threshold a timeline plays on its own clock (and rewinds when scrolling back):
       // [morph into target] -> [hold] -> [explode]
       const sv = y / innerHeight;
@@ -761,7 +778,7 @@ function init() {
     uniforms.uMorph.value = mo;
     if (morphTexts.length) {
       const show = HAS_MORPH && mo >= MT_AT && p2 < 0.02;
-      const up = p2 >= 0.02;   // hidden by the explosion -> leave upwards; before the morph -> wait below
+      const up = p2 >= 0.02 || CYCLE;   // hidden by the explosion -> leave upwards; before the morph -> wait below
       morphTexts.forEach(b => {
         if (b.classList.contains('lp-mt-in') !== show) b.classList.toggle('lp-mt-in', show);
         if (!show && b.classList.contains('lp-mt-up') !== up) b.classList.toggle('lp-mt-up', up);
@@ -791,12 +808,12 @@ function init() {
     stars.rotation.y = t * 0.006 + smoothScroll * 0.15;
     stars.rotation.x = smoothScroll * 0.1;
 
-    const chromeOp = Math.max(0, 1 - p1 * 2.2);
+    const chromeOp = Math.max(0, 1 - p1ui * 2.2);
     for (const c of chromes) c.style.opacity = chromeOp;
-    const hintOp = Math.max(0, uniforms.uIntro.value - 0.8) * 5 * (1 - Math.min(1, p1 * 6));
+    const hintOp = Math.max(0, uniforms.uIntro.value - 0.8) * 5 * (1 - Math.min(1, p1ui * 6));
     for (const h of hints) h.style.opacity = hintOp;
 
-    drawCursor(dt, k, settings.cursorScrollFade ? Math.max(0, 1 - p1 * 2.5) : 1);
+    drawCursor(dt, k, settings.cursorScrollFade ? Math.max(0, 1 - p1ui * 2.5) : 1);
     updateInviewOut(y);
     renderer.clear();
     renderer.render(scene, camera);
