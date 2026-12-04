@@ -48,6 +48,8 @@
  *     data-lp-morph-scale="0.78" (Größe der Zielform; Mobile: -mobile, Default 1.1), data-lp-morph="false" (aus)
  *     data-lp-cycle-mobile="5"  Mobile: statt Scroll-Ablauf wechseln Logo und Kryostat alle 5 s (Hero-Text ↔ morph-text);
  *       zwei Werte = eigene Dauer je Zustand, z. B. "5 7" (Logo 5 s, Kryostat 7 s);
+ *       [data-logo-particles="cycle-indicator"] (leerer Div) zeigt pro Zustand einen Balken, der sich füllt; Tippen springt
+ *       zum Zustand. Farben: --lp-ci-fill / --lp-ci-track, Größe über .lp-ci-seg. data-lp-label-1/-2 = Screenreader-Texte;
  *       beim Scrollen lösen sich die Partikel direkt auf (Strecke: data-lp-cycle-dissolve-length-mobile, Default 0.6 vh).
  *       data-lp-cycle="5" macht dasselbe auf Desktop.
  *     data-lp-morph-y="0" vertikale Position der Zielform, Anteil der Viewport-Höhe (positiv = nach unten);
@@ -107,6 +109,11 @@ function init() {
       transition-duration:.6s;transition-delay:var(--lp-od,0ms)}
     html.lp-text-out .lp-word{transform:translateY(-.35em)}
     html.lp-text-out [data-logo-particles="reveal"]{transform:translateY(-14px)}
+    [data-logo-particles="cycle-indicator"]{display:flex;gap:6px;transition:opacity .4s}
+    [data-logo-particles="cycle-indicator"].lp-ci-off{opacity:0;pointer-events:none}
+    .lp-ci-seg{position:relative;width:28px;height:14px;padding:6px 0;box-sizing:border-box;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .lp-ci-seg::before,.lp-ci-seg::after{content:"";position:absolute;left:0;right:0;top:6px;height:2px;border-radius:2px;background:var(--lp-ci-track,rgba(255,255,255,.25))}
+    .lp-ci-seg::after{background:var(--lp-ci-fill,#fff);transform-origin:left;transform:scaleX(var(--p,0))}
     [data-logo-particles="morph-text"]{pointer-events:none}
     html.lp-mt-init [data-logo-particles="morph-text"],html.lp-mt-init .lp-mt-el,html.lp-mt-init .lp-mword{transition:none!important}
     [data-logo-particles="morph-text"].lp-mt-in{pointer-events:auto}
@@ -587,6 +594,22 @@ function init() {
     requestAnimationFrame(() => { html.classList.remove('lp-mt-init'); html.classList.add('lp-mt-ready'); });
   } else document.documentElement.classList.add('lp-mt-ready');
   const MT_AT = opt('mt-at', 0.85);
+  // Cycle indicator: [data-logo-particles="cycle-indicator"] gets one segment per state (tap = jump to that state)
+  const cycleInds = [...document.querySelectorAll('[data-logo-particles="cycle-indicator"]')].map(box => {
+    box.innerHTML = '';
+    return [0, 1].map(i => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'lp-ci-seg';
+      b.setAttribute('aria-label', i ? (box.getAttribute('data-lp-label-2') || 'State 2') : (box.getAttribute('data-lp-label-1') || 'State 1'));
+      b.addEventListener('click', () => cycleJump(i)); box.appendChild(b); return b;
+    });
+  });
+  const cycleBoxes = [...document.querySelectorAll('[data-logo-particles="cycle-indicator"]')];
+  function cycleJump(i) {
+    if (!settings.cycle) return;
+    const [c0, c1] = settings.cycle, L = c0 + c1, base = Math.floor(cycleT / L) * L;
+    const ph = cycleT - base;
+    cycleT = i === 0 ? (ph < c0 ? base : base + L) : (ph >= c0 ? base + c0 : base + c0);
+  }
 
   // In-view reveal for content outside the hero (same style as the hero text):
   //   data-lp-inview="words" -> word by word (headlines),  data-lp-inview -> whole element (e.g. tabs, cards)
@@ -785,6 +808,15 @@ function init() {
     }
     uniforms.uDissolve.value = p2;
     uniforms.uMorph.value = mo;
+    if (cycleBoxes.length) {
+      const on = CYCLE && p2 < 0.02;
+      cycleBoxes.forEach(b => { b.classList.toggle('lp-ci-off', !on); b.style.display = CYCLE ? '' : 'none'; });
+      if (CYCLE) {
+        const [c0, c1] = settings.cycle, ph = cycleT % (c0 + c1);
+        const pr = [ph < c0 ? ph / c0 : 0, ph >= c0 ? (ph - c0) / c1 : 0];
+        cycleInds.forEach(segs => segs.forEach((g, i) => { g.style.setProperty('--p', pr[i].toFixed(3)); g.classList.toggle('is-active', pr[i] > 0 || (i === 0 && cycleT === 0)); }));
+      }
+    }
     if (morphTexts.length) {
       const show = CYCLE ? (cycleState === 1 && cycleSince >= CYCLE_GAP && p2 < 0.02) : (HAS_MORPH && mo >= MT_AT && p2 < 0.02);
       const up = p2 >= 0.02 || CYCLE;   // hidden by the explosion -> leave upwards; before the morph -> wait below

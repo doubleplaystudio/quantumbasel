@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.20.0
+
+- Neu: Zustands-Indikator `data-logo-particles="cycle-indicator"` für den Wechsel-Modus (Fortschrittsbalken je Zustand, Tippen springt um)
+
 ## v1.19.2
 
 - Wechsel-Modus: eigene Dauer je Zustand möglich (`data-lp-cycle-mobile="5 7"`)
