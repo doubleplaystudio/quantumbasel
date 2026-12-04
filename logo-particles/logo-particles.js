@@ -47,6 +47,7 @@
  *     Scroll-Modus:  data-lp-morph-start / data-lp-morph-length (vh)
  *     data-lp-morph-scale="0.78" (Größe der Zielform; Mobile: -mobile, Default 1.1), data-lp-morph="false" (aus)
  *     data-lp-cycle-mobile="5"  Mobile: statt Scroll-Ablauf wechseln Logo und Kryostat alle 5 s (Hero-Text ↔ morph-text);
+ *       zwei Werte = eigene Dauer je Zustand, z. B. "5 7" (Logo 5 s, Kryostat 7 s);
  *       beim Scrollen lösen sich die Partikel direkt auf (Strecke: data-lp-cycle-dissolve-length-mobile, Default 0.6 vh).
  *       data-lp-cycle="5" macht dasselbe auf Desktop.
  *     data-lp-morph-y="0" vertikale Position der Zielform, Anteil der Viewport-Höhe (positiv = nach unten);
@@ -214,7 +215,10 @@ function init() {
     mouse: opt('mouse', 1), viscosity: opt('viscosity', 1),
     cursorScrollFade: hero.getAttribute('data-lp-cursor-fade') === 'true', offsetY: optR('offset-y', 0), scale: optR('scale', 1), blend: opt('blend', 1),
     tiltLength: Math.max(0.05, opt('tilt-length', 1)), textOutAt: opt('text-out-at', 0.03),
-    cycle: isMobile ? opt('cycle-mobile', NaN) : opt('cycle', NaN), cycleDissolveLength: Math.max(0.1, optR('cycle-dissolve-length', 0.6)),
+    // "5" = 5 s per state, "5 7" / "5,7" = 5 s logo, 7 s target shape
+    cycle: (() => { const v = hero.getAttribute(isMobile ? 'data-lp-cycle-mobile' : 'data-lp-cycle');
+      const n = (v || '').split(/[\s,;]+/).map(parseFloat).filter(x => x > 0);
+      return n.length ? [n[0], n[1] || n[0]] : null; })(), cycleDissolveLength: Math.max(0.1, optR('cycle-dissolve-length', 0.6)),
     dissolveTrigger: opt('dissolve-trigger', NaN), dissolveDuration: Math.max(0.1, opt('dissolve-duration', 1.4)),
     morphDuration: Math.max(0.1, opt('morph-duration', 1.2)), morphHold: Math.max(0, opt('morph-hold', 0.8)),
     morphStart: opt('morph-start', NaN), morphLength: Math.max(0.05, opt('morph-length', 0.3)),
@@ -731,13 +735,15 @@ function init() {
     const target = y / innerHeight;
     smoothScroll += (target - smoothScroll) * (reduced ? 1 : (l ? 0.3 : 0.08));
     // cycle mode (e.g. mobile): logo <-> target shape every N seconds, scrolling only dissolves (no tilt)
-    const CYCLE = HAS_MORPH && settings.cycle > 0, CYCLE_GAP = 0.55;
+    const CYCLE = HAS_MORPH && !!settings.cycle, CYCLE_GAP = 0.55;
     const p1 = CYCLE ? 0 : Math.min(1, smoothScroll / settings.tiltLength);
     const p1ui = Math.min(1, smoothScroll / settings.tiltLength);
     if (CYCLE) {
-      if (uniforms.uIntro.value >= 1 && y / innerHeight < 0.02) {
+      // clock starts with the text reveal, so the first logo phase is as long as every later one
+      if (uniforms.uIntro.value >= REVEAL_AT && y / innerHeight < 0.02) {
         cycleT += dt;
-        const ns = Math.floor(cycleT / settings.cycle) % 2;
+        const [c0, c1] = settings.cycle, ph = cycleT % (c0 + c1);
+        const ns = ph < c0 ? 0 : 1;
         if (ns !== cycleState) { cycleState = ns; cycleSince = 0; }
       }
       cycleSince += dt;

@@ -20,8 +20,8 @@ WebGL-Partikel-Hero (Three.js). Die Logo-Form kommt aus `quantumbasel.data.js`, 
 Die Partikeldaten sind ca. 210 KB groß und passen damit nicht in Webflows Custom-Code-Felder (Limit: 50.000 Zeichen). Beide Dateien liegen in diesem Repo und werden per jsDelivr über ein Release-Tag geladen:
 
 ```
-https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.19.1/logo-particles/logo-particles.js
-https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.19.1/logo-particles/quantumbasel.data.js
+https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.19.2/logo-particles/logo-particles.js
+https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.19.2/logo-particles/quantumbasel.data.js
 ```
 
 Three.js lädt das Modul selbst von jsDelivr (v0.170, gepinnt).
@@ -50,9 +50,9 @@ Außerdem:
 ## 3. Custom Code (Page Settings → Before `</body>`)
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.19.1/logo-particles/quantumbasel.data.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.19.1/logo-particles/kryostat.data.js"></script>
-<script type="module" src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.19.1/logo-particles/logo-particles.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.19.2/logo-particles/quantumbasel.data.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.19.2/logo-particles/kryostat.data.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.19.2/logo-particles/logo-particles.js"></script>
 ```
 
 Die Data-Datei muss **vor** dem Modul geladen werden.
@@ -97,7 +97,7 @@ Die Data-Datei muss **vor** dem Modul geladen werden.
 | `data-lp-morph-start` / `-length` | auto / `0.3` | Scroll-Modus: Beginn und Strecke des Morphs (Bildschirmhöhen) |
 | `data-lp-morph-duration` / `-hold` | `1.2` / `0.8` | Trigger-Modus: Dauer des Morphs und Haltezeit vor der Explosion (Sekunden) |
 | `data-lp-morph-scale` | `0.78` (Mobile `1.1`) | Größe der Morph-Form, Mobile: `data-lp-morph-scale-mobile` |
-| `data-lp-cycle-mobile` | aus | Sekunden pro Zustand: Auf Mobile wechseln Logo (mit Hero-Text) und Kryostat (mit morph-text) automatisch; Scrollen löst die Partikel direkt auf. `data-lp-cycle` = dasselbe auf Desktop |
+| `data-lp-cycle-mobile` | aus | Sekunden pro Zustand (zwei Werte = Logo / Kryostat getrennt, z. B. `"5 7"`): Auf Mobile wechseln Logo (mit Hero-Text) und Kryostat (mit morph-text) automatisch; Scrollen löst die Partikel direkt auf. `data-lp-cycle` = dasselbe auf Desktop |
 | `data-lp-cycle-dissolve-length-mobile` | `0.6` | Scroll-Strecke der Auflösung im Wechsel-Modus (Bildschirmhöhen) |
 | `data-lp-morph-y` | `0` (Mobile `0.15`) | Vertikale Position der Morph-Form als Anteil der Viewport-Höhe (positiv = nach unten). Mobile: `data-lp-morph-y-mobile` |
 | `data-lp-morph-x` | `-0.25` | Horizontale Position der Morph-Form als Anteil der Viewport-Breite (-0.25 = Mitte bei 25 % von links, 0 = zentriert). Mobile: `data-lp-morph-x-mobile` (Default 0) |
@@ -139,7 +139,7 @@ Ergänzt Baselines `nav-theme`, ohne Baseline zu ändern. Die Section hinter der
 Einbinden (Before `</body>`, nach Baseline):
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.19.1/nav-bg/nav-bg.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.19.2/nav-bg/nav-bg.js"></script>
 ```
 
 Bei offenem Dropdown/Menü (`data-nav-open`) zeigt die Leiste die Farbe der aktuellen Section. `window.NavBg.refresh()` liest die Sections neu ein (z. B. nach Page-Transitions).

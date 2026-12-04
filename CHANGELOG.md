@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.19.2
+
+- Wechsel-Modus: eigene Dauer je Zustand möglich (`data-lp-cycle-mobile="5 7"`)
+- Erste Logo-Phase ist nicht mehr länger als die folgenden (Uhr startet mit dem Text-Reveal)
+
 ## v1.19.1
 
 - Wechsel-Modus: Texte wechseln sauber nacheinander (erst raus, dann rein) – keine Lücke, keine Überlagerung
