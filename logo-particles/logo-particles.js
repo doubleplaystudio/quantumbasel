@@ -624,7 +624,9 @@ function init() {
   //   elements that enter the viewport together are staggered in DOM order; data-lp-inview-repeat replays on re-entry
   let io = null;
   const inactivePanel = el => el.closest('[data-bouncy-tabs-panel]:not([data-active]), [role="tabpanel"][hidden]');
-  {
+  // text-reveal.js loaded (global, all pages)? then it owns in-view / on-load / scroll-out
+  const TR = !!window.LPTextReveal;
+  if (!TR) {
     const ivEls = [...document.querySelectorAll('[data-lp-inview]')];
     if (ivEls.length && 'IntersectionObserver' in window && !reduced) {
       ivEls.forEach(el => {
@@ -676,7 +678,7 @@ function init() {
   // Scroll-out for in-view content, per section: put data-lp-inview-out="0.6" on a section (or any wrapper).
   // When its bottom edge moves above 60 % of the viewport height, all data-lp-inview elements inside fade out
   // upwards (same style as the hero text, staggered); scrolling back fades them in again.
-  const outGroups = reduced ? [] : [...document.querySelectorAll('[data-lp-inview-out]')].map(g => ({
+  const outGroups = (reduced || TR) ? [] : [...document.querySelectorAll('[data-lp-inview-out]')].map(g => ({
     g, th: parseFloat(g.getAttribute('data-lp-inview-out')) || 0.6, out: false,
     els: g.matches('[data-lp-inview]') ? [g] : [...g.querySelectorAll('[data-lp-inview]')]
   }));

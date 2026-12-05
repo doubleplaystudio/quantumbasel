@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.22.0
+
+- Neu: `text-reveal/text-reveal.js` – Text-/Box-Animationen für alle Seiten ohne Three.js, inkl. On-Load-Animation (`data-lp-onload` / `="words"`)
+- logo-particles überlässt In-View/Scroll-Out dem Text-Reveal-Script, wenn es geladen ist
+
 ## v1.21.0
 
 - Mobile: feinere Partikel (Default 70 % der Desktop-Größe), eigener Wert über `data-lp-size-mobile`

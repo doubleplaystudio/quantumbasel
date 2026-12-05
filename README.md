@@ -20,8 +20,8 @@ WebGL-Partikel-Hero (Three.js). Die Logo-Form kommt aus `quantumbasel.data.js`, 
 Die Partikeldaten sind ca. 210 KB groß und passen damit nicht in Webflows Custom-Code-Felder (Limit: 50.000 Zeichen). Beide Dateien liegen in diesem Repo und werden per jsDelivr über ein Release-Tag geladen:
 
 ```
-https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.21.0/logo-particles/logo-particles.js
-https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.21.0/logo-particles/quantumbasel.data.js
+https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.22.0/logo-particles/logo-particles.js
+https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.22.0/logo-particles/quantumbasel.data.js
 ```
 
 Three.js lädt das Modul selbst von jsDelivr (v0.170, gepinnt).
@@ -50,9 +50,9 @@ Außerdem:
 ## 3. Custom Code (Page Settings → Before `</body>`)
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.21.0/logo-particles/quantumbasel.data.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.21.0/logo-particles/kryostat.data.js"></script>
-<script type="module" src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.21.0/logo-particles/logo-particles.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.22.0/logo-particles/quantumbasel.data.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.22.0/logo-particles/kryostat.data.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.22.0/logo-particles/logo-particles.js"></script>
 ```
 
 Die Data-Datei muss **vor** dem Modul geladen werden.
@@ -140,7 +140,7 @@ Ergänzt Baselines `nav-theme`, ohne Baseline zu ändern. Die Section hinter der
 Einbinden (Before `</body>`, nach Baseline):
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.21.0/nav-bg/nav-bg.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.22.0/nav-bg/nav-bg.js"></script>
 ```
 
 Bei offenem Dropdown/Menü (`data-nav-open`) zeigt die Leiste die Farbe der aktuellen Section. `window.NavBg.refresh()` liest die Sections neu ein (z. B. nach Page-Transitions).
@@ -165,3 +165,30 @@ Leerer Div mit `data-logo-particles="cycle-indicator"`, z. B. unten mittig im He
 - Farben: `--lp-ci-fill` (Füllung, Default weiß), `--lp-ci-track` (Hintergrund)
 - Größe/Abstand: Klasse `.lp-ci-seg` (Default 28 × 2 px, 6 px Abstand)
 - Screenreader-Texte: `data-lp-label-1` / `data-lp-label-2`
+
+
+## Text Reveal auf allen Seiten (text-reveal/text-reveal.js)
+
+Dieselben Text-/Box-Animationen wie auf der Home – ohne Three.js, für jede Seite. **Global** laden, im Footer **vor** `logo-particles.js` (die Home übernimmt dann diese Logik automatisch):
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.22.0/text-reveal/text-reveal.js"></script>
+```
+
+Global im Head (verhindert Aufblitzen):
+
+```html
+<style>html:not(.lp-tr-on) [data-lp-onload],html:not(.lp-tr-on) [data-lp-inview]{visibility:hidden}</style>
+<script>setTimeout(function(){document.documentElement.classList.add('lp-tr-on')},3000)</script>
+```
+
+| Attribut | Wirkung |
+|---|---|
+| `data-lp-onload="words"` | Headline Wort für Wort beim Laden der Seite |
+| `data-lp-onload` | ganzes Element (Box, Bild, Button) beim Laden |
+| `data-lp-inview="words"` / `data-lp-inview` | dasselbe beim Reinscrollen |
+| `data-lp-inview-repeat` | erneut beim Zurückscrollen |
+| `data-lp-inview-out="0.6"` | auf einer Section: Inhalte blenden beim Weiterscrollen nach oben aus |
+| `data-lp-delay="300"` | Startzeit dieses Elements in ms (sonst gestaffelt in DOM-Reihenfolge) |
+
+Die Partikel-Scripts (`logo-particles`, Daten-Dateien, Head-Snippet mit `lp-intro-done`) gehören nur auf die Home.
