@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.26.0
+
+- Particle Story, Schritt 2: rotierender Globus (Landmasse als Punktraster, Basel als Leuchtpunkt, Lichtbögen zu Städten weltweit, Rückseite ausgeblendet); Qubit-Kugel weiter über `data-ps-visual="qubit"`
+- Indikator max. 10rem breit
+
 ## v1.25.0
 
 - Particle Story übernimmt Optik und Verhalten des Home-Heros: Logo-Farben, Kern + Halo, Nebel-Layer, Licht-Pulse entlang der Form, Flirren, Sternenfeld, zähe Maus-Unschärfe, Ziehen dreht die Form

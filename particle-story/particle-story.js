@@ -4,7 +4,8 @@
    Läuft zeitbasiert in Schleife, sobald die Section im Bild ist
    (pausiert außerhalb). Drei Schritte, passend zum Text daneben:
      1. Hype    – Schlagworte formen sich und zerfallen wieder
-     2. Quantum – Partikel werden zur rotierenden Qubit-Kugel
+     2. Quantum – Partikel werden zum rotierenden Globus: Basel leuchtet,
+                  Lichtbögen laufen von dort in die Welt (alternativ Qubit-Kugel)
      3. Result  – alles läuft im Logo-Icon zusammen
 
    Struktur (Attribute, Klassen frei):
@@ -21,6 +22,7 @@
      data-ps-size (1.15), data-ps-glow (1.55), data-ps-flow (0.95), data-ps-pulse (1),
      data-ps-shimmer (2.4), data-ps-mouse (1.05), data-ps-viscosity (2.05), data-ps-blend (1)
      data-ps-duration="9 7 7"              Sekunden je Schritt (ein Wert = alle gleich)
+     data-ps-visual="globe"                Form in Schritt 2: globe (Default) oder qubit
 
    Logo-Form aus quantumbasel.data.js (window.LOGO_PARTICLES_DATA),
    ohne die Datei endet Schritt 3 in einer steigenden Kurve.
@@ -36,12 +38,15 @@ const CSS = `
 [data-ps-steps-stack]>[data-ps-step].is-past{transform:translateY(-1.25rem)}
 [data-ps-canvas]{position:relative}
 [data-ps-canvas]>canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
-[data-ps-indicator]{display:flex;gap:.375rem;width:100%;max-width:15rem}
+[data-ps-indicator]{display:flex;gap:.375rem;width:100%;max-width:10rem}
 .ps-seg{flex:1;height:2px;box-sizing:content-box;padding:.5rem 0;cursor:pointer;background:var(--ps-track,rgba(255,255,255,.18));background-clip:content-box}
 .ps-seg>i{border-radius:2px}
 .ps-seg>i{display:block;height:100%;background:var(--ps-fill,#fff);transform:scaleX(0);transform-origin:left center}
 @media (prefers-reduced-motion:reduce){[data-ps-steps-stack]>[data-ps-step]{transition:none!important;transform:none!important}}
 `;
+
+// Weltkarte als Bitmaske 360×180 (1°, Natural Earth Land 1:110m, gemeinfrei), Base64
+const WORLD_MASK = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADg/wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADg//8/AOD//z8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD+///n//////9/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD//3////////8PAAAAwB8AADwAAAAAAH8AAAAAAAAAAAAAAAAAAAAAAAAAAPD//wf8//////8DAACA/z8AAAAAAAAAAP4EAAAAAAAAAAAAAAAAAAAAAAAY+I7///j///////8BAAAAfwYAAAAAAAAAAAAfAAAAAAAAAAAAAAAAAAAAAPA4ADDwP/D///////8BAAAAPAYAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAHzAwPP9H8D///////8AAAAAAAAAAAAA/gEAAID/DwAAAAAAAAAAAAAAAAAAAID/w7P/DwAA/v////8AAAAAAAAAAADgHwAA4P//PwAA4N8AAAAAAAAAAAAAgAMcADD8DwAA/P////8AAAAAAAAAAAB4AAAA/P//BwAAAAAAAAAAAAAAAAAAgP8Bhve5ewAA8P///38AAAAAAAAAAAAeAADg/////4cPAAcAAAAAAAAAAAAAwP9/x3/8/wAA4P///z8AAAAAAAAAAAAPAJ7s//////8fgH8AAAAABwCAAQAAwO//j//8/x8A8P///z8AAAAAAAAAAIAPgP////////8f//8HAAAAAAD8fwAAEMD/H/j4//8A4P///zcAAAAAAPgHAAAAgN//////////////DwAAAAD+///x/4//f/7Bh/8BwP7//w8AAAAAgP8fAAAAj///////////////z8Af/v//////////////////////////////DwAA/P+/gGEAAAAAAAAAAAAAAAAA8P//////////////////////////////BwAA4AwAAGAAAAAAAAAAAAAAAAAAAP7/////////////////////////////AQDg8QAAABAAAAAAAAAAAAAAAAAAD///////////////////////////////AByAHwAAAAAAAAAAAAAAAAAAAAAA4MD////////////v5/8HAP8PAOA/AADA//v//v////////////////////9/AAf+///////////jDvAHAP8HAAADAADg//z///////////////////////9/AID///////////8Aw8ADAPwDAAAAAAD+P/7///////////////////////9/AMD//////////38AwB8AAPgDAAAAAAD+P/7/////////////////////e/8DAMD///z//////z8AwH8AAMABAAAAAAD+P/z///////////////////9/wH8AAAD8N4D//////z8AwH8MAAAAAAAAAAD+f+D///////////////////9/8AAAAADUAwD8/////38AwP8eAAAAAAAAgAGcH/D//////////////////wEAeAAAAADADwDA//////8AgP8/AAAAAAAAwANAH/T//////////////////wAAfgAAAABwAACA//////8PgP9/AAAAAAAAwANwD/7/////////////////PwAAfwAAAAAOAAAA//////9/wP//AAAAAAAAwAOwA/7/////////////////HwCAPwAAAIABAAAA/v//////8///BwAAAAAAOAdw8P//////////////////HwCAHwAAAAAAAACA/P//////4///DwAAAAAAPA/+/////////////////////wUADwAAAAAAAAAA8f//////5///HwAAAAAAnD///////////////////////wcABwAAAAAAAAAA8P//////////DwAAAAAAgJ///////////////////////wUAAwAAAAAAAAAA8P//////////DQAAAAAAwOP//////////////////////w0AAAAAAAAAAAAA4P////////8xPAAAAAAAAPz//////////////////////w0AAAAAAAAAAAAAgP////////8PfgAAAAAAgP///////////////////////wQAAAAAAAAAAAAAgP////////8HfgAAAAAAAP7/////////////////////fwQAAAAAAAAAAAAAAP////////+fQAAAAAAAAPz//////T/+////////////PwwAAAAAAAAAAAAAAP////////9/AAAAAAAAAPj////j/w/+////////////HwAAAAAAAAAAAAAAAP////////8cAAAAAAAAAPz/+f8B/If/////////////Dw4AAAAAAAAAAAAAAP///////z8EAAAAAAAA+P/H8/8B8If/////////////Bz8AAAAAAAAAAAAAgP///////x8AAAAAAAAA+H+gx/8A4A/+//////////9/AA8AAAAAAAAAAAAAAP///////z8AAAAAAAAA+H8An//x4R/8//////////8/AAEAAAAAAAAAAAAAAP///////wcAAAAAAAAA+B8wvM///z/+/////////98fAAMAAAAAAAAAAAAAAP///////wMAAAAAAAAA+A8wEMf//x/+/////////2cOAAMAAAAAAAAAAAAAAP7//////wEAAAAAAAAA/A8AGM7//x/8/////////wMegAEAAAAAAAAAAAAAAP7//////wAAAAAAAAAA+AcADo7//z/8/////////zccwAEAAAAAAAAAAAAAAPz//////wAAAAAAAAAAwON/AAT//////////////x888AEAAAAAAAAAAAAAAPj//////wAAAAAAAAAAwPx/ACAg/////////////w8c/gEAAAAAAAAAAAAAAPj/////fwAAAAAAAAAA4P9/AAAA/////////////w+MfwAAAAAAAAAAAAAAAMD/////HwAAAAAAAAAA8P9/AACA/////////////x/ADwAAAAAAAAAAAAAAAID/////DwAAAAAAAAAA+P//BweA/////////////x/AAAAAAAAAAAAAAAAAAID/////BwAAAAAAAAAA/P//D3/E/////////////z/AAAAAAAAAAAAAAAAAAAD5////BwAAAAAAAAAA/P///////////////////z8AAAAAAAAAAAAAAAAAAAD6/z8HBgAAAAAAAAAA/P///////8///////////z8AAAAAAAAAAAAAAAAAAAD0/w8ADgAAAAAAAAAA/////////5///////////z8AAAAAAAAAAAAAAAAAAADu/wcADgAAAAAAAACA//////+//x///////////x8AAAAAAAAAAAAAAAAAAADY/wcAbAAAAAAAAADA//////8//z/k/////////w8AAAAAAAAAAAAAAAAAAACQ/wcADAAAAAAAAADg//////9//v/Y/////////w8AAAAAAAAAAAAAAAAAAAAw/wcAQAAAAAAAAADg//////9//v8cgP///////zcAAAAAAAAAAAAAAAAAAABg/gMAAAAAAAAAAADw/////////P9/AP///////zEAAAAAAAAAAAAAAAAAAAAA/AMAPwAAAAAAAAD4////////+f//AP7/////fxAAAAAAAAAAAAAAAAAAAAAA/AccYAAAAAAAAAD4////////+f//APz/H///DwAAAAAAAAAAAAAAAAAAAAAA/AcewAMAAAAAAAD4////////8f9/AOD/B/9/BAAAAAAAAAAAAAAAAQAAAAAA+A8eAHgAAAAAAAD4////////8f8/AOD/A/4/BgAAAAAAAAAAAAAAAAAAAAAA8P8PQPwCAAAAAADw////////4/8fAOD/APw/AiAAAAAAAAAAAAAAAAAAAAAAwP8PAAAAAAAAAADw////////x/8PAOB/APx/AHAAAAAAAAAAAAAAAAAAAAAAAP8PAAAAAAAAAAD4////////h/8DAOA/APz/AHAAAAAAAAAAAAAAAAAAAAAAAMD/AAAAAAAAAAD4////////j/8AAMAfAMD/ATAAAAAAAAAAAAAAAAAAAAAAAAD/AQAAAAAAAAD4////////nz8AAMAPAMD/ATAAAAAAAAAAAAAAAAAAAAAAAAD8AQAAAAAAAAD4////////vwcAAMAPAMD/A/AAAAAAAAAAAAAAAAAAAAAAAADgARAAAAAAAAD4/////////wEAAIAPAMD+ASABAAAAAAAAAAAAAAAAAAAAAADAAHgAAAAAAADw////////f3AAAIAPAMD4AUADAAAAAAAAAAAAAAAAAAAAAADAAf97AAAAAADg/////////38AAAAPAEDwAMgBAAAAAAAAAAAAAAAAAAAAAACAE/9/AAAAAADA/////////38AAAAXAMAgAMQCAAAAAAAAAAAAAAAAAAAAAAAA7///AAAAAACA/////////z8AAAAyAMAAAIAHAAAAAAAAAAAAAAAAAAAAAAAAyP//AwAAAACA/////////z8AAAAwAIABAMAHAAAAAAAAAAAAAAAAAAAAAAAAwP//AwAAAAAA/v///////x8AAAAwAAADAAMDAAAAAAAAAAAAAAAAAAAAAAAAwP//fwAAAAAA/A/+/////x8AAAAAAAAHgAcAAAAAAAAAAAAAAAAAAAAAAAAAwP///wAAAAAAEAD8/////w8AAAAAADAPwAcAAAAAAAAAAAAAAAAAAAAAAAAAwP///wEAAAAAAADg/////wcAAAAAAGAO4AMAAAAAAAAAAAAAAAAAAAAAAAAA4P///wEAAAAAAADg/////wMAAAAAAOAP+AMAAAAAAAAAAAAAAAAAAAAAAAAA4P///wMAAAAAAADg/////wEAAAAAAIAP/gMYAAAAAAAAAAAAAAAAAAAAAAAA8P///wMAAAAAAADg/////wAAAAAAAIAP/vMZAAAAAAAAAAAAAAAAAAAAAAAA+P///w8AAAAAAADg////fwAAAAAAAAAP/gsAAQAAAAAAAAAAAAAAAAAAAAAA+P///38AAAAAAADg////PwAAAAAAAAAf/HmAIwAAAAAAAAAAAAAAAAAAAAAA+P////8DAAAAAADA////HwAAAAAAAAA+/DkA9wEAAAAAAAAAAAAAAAAAAAAA+P////8fAAAAAACA////DwAAAAAAAAA8wHl0/g8QAAAAAAAAAAAAAAAAAAAA+P////9/AAAAAACA////DwAAAAAAAAA4AHgA+D8YAAAAAAAAAAAAAAAAAAAA+P//////AQAAAAAA////BwAAAAAAAAAwAEgAwD9OAAAAAAAAAAAAAAAAAAAA+P//////AQAAAAAA////BwAAAAAAAADgCQAAxP+AAAAAAAAAAAAAAAAAAAAA8P//////AwAAAAAA/v//BwAAAAAAAACAHwAAwP8ABAAAAAAAAAAAAAAAAAAA4P//////AQAAAAAA/v//DwAAAAAAAAAAcFYGQM8AAAAAAAAAAAAAAAAAAAAA4P//////AQAAAAAA/v//DwAAAAAAAAAAAAgBAIADEAAAAAAAAAAAAAAAAAAAwP//////AAAAAAAA/v//DwAAAAAAAAAAAAAAAAAGIAAAAAAAAAAAAAAAAAAAwP////9/AAAAAAAA/v//HwAAAAAAAAAAAAAAAQQAAAAAAAAAAAAAAAAAAAAAgP////8/AAAAAAAA/v//HyAAAAAAAAAAAACAHwwAAAAAAAAAAAAAAAAAAAAAgP////8/AAAAAAAA////HzAAAAAAAAAAAADADw4AAAAAAAAAAAAAAAAAAAAAAP////8fAAAAAAAA////HzAAAAAAAAAAAADuDx4AAAAAAAAAAAAAAAAAAAAAAP7///8fAAAAAAAA////H3wAAAAAAAAAAAD/Hz4AAAAA//////////////////////////////////////////////////////////9/AAAAAAAAAAAAAAAAAPD///8fAAAAAACA////Az8AAAAAAAAAAMD//z8AAABgAAAAAAAAAAAAAAAAAOD///8fAAAAAAAA////AR8AAAAAAAAAAMD//z8AAAAAAAAAAAAAAAAAAAAAAMD///8PAAAAAAAA/v9/AB8AAAAAAAAAAOD///8AAAAAAAAAAAAAAAAAAAAAAMD///8PAAAAAAAA/v9/AB8AAAAAAAAAAP7///8BAAEAAAAAAAAAAAAAAAAAAMD///8HAAAAAAAA/P9/gA8AAAAAAAAAgP////8DAAYAAAAAAAAAAAAAAAAAAMD///8DAAAAAAAA/P//gA8AAAAAAAAAwP////8HAAAAAAAAAAAAAAAAAAAAAOD//38AAAAAAAAA/P//gA8AAAAAAAAAwP////8HAAAAAAAAAAAAAAAAAAAAAOD//x8AAAAAAAAA/P9/AAcAAAAAAAAA4P////8PAAAAAAAAAAAAAAAAAAAAAOD//w8AAAAAAAAA/P8fAAIAAAAAAAAAwP////8fAAAAAAAAAAAAAAAAAAAAAOD//w8AAAAAAAAA+P8fAAAAAAAAAAAA4P////8fAAAAAAAAAAAAAAAAAAAAAOD//w8AAAAAAAAA+P8fAAAAAAAAAAAAwP////8fAAAAAAAAAAAAAAAAAAAAAOD//wcAAAAAAAAA8P8PAAAAAAAAAAAAwP////8/AAAAAAAAAAAAAAAAAAAAAPD//wMAAAAAAAAA4P8PAAAAAAAAAAAAgP////8/AAAAAAAAAAAAAAAAAAAAAPD//wMAAAAAAAAA4P8HAAAAAAAAAAAAgP////8fAAAAAAAAAAAAAAAAAAAAAPD//wEAAAAAAAAAwP8DAAAAAAAAAAAAgP////8fAAAAAAAAAAAAAAAAAAAAAPD//wAAAAAAAAAAwP8BAAAAAAAAAAAAAP8D/P8fAAAAAAAAAAAAAAAAAAAAAPD/fwAAAAAAAAAAwH8AAAAAAAAAAAAAgP8A+P8PAAAAAAAAAAAAAAAAAAAAAPD/PwAAAAAAAAAAgAMAAAAAAAAAAAAAgA8A6P8HAAAAAAAAAAAAAAAAAAAAAPj/BwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwP8HAAAGAAAAAAAAAAAAAAAAAPj/BwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8DAAAEAAAAAAAAAAAAAAAAAPz/BwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8DAAAMAAAAAAAAAAAAAAAAAPz/AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGwAAAB8AAAAAAAAAAAAAAAAAPw/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAPw/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZAAAAAAAAAAAAAAAAAPwHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOABAAALAAAAAAAAAAAAAAAAAPwPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAIADAAAAAAAAAAAAAAAAAPgHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAMABAAAAAAAAAAAAAAAAAP4HAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAP4BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAAAAAAAAAAAP4BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAP4DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8BAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4AAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAAAIA/AAAAGAAe/MHPHwAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAPj/MQDg/////////z8AAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAABAwP///wP4//////////8HAAAAAAAAAAAAAAAAAAAAAPAfAAAAAAAAAAAAAADw+////wP/////////////BwAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAAAB+/////////+H//////////////wAAAAAAAAAAAAAAAAAAAP5/AAAAAAAA/v////////////H//////////////38AAAAAAAAAAAAAwAcAADB/AAAAAACA/////////////////////////////38AAAAAAAAAABwA4P//efx/AAAAAADw/////////////////////////////z8AAAAAAAD8//8fgP////8/AAAAAADw/////////////////////////////wMAAAAAAPz///////////8PAAAAAAD//////////////////////////////wAAAAAAAP///////////z8AAAAAgP///////////////////////////////wAAAADA/////////////wMAAAAA8P///////////////////////////////wAAAACP////////////fwAAAPwA/////////////////////////////////wcAAAAc8P//////////fwAAAP4B////////////////////////////////HwAAAAAAAP7//////////x/8wH8AwP//////////////////////////////HwAAAAAA/v////////////8fABz8////////////////////////////////PwAAAAAA+P//////////////4f///////////////////////////////////wEAAAAA/P///////////////////////////////////////////////////x8AiAf///////////////////////////////////////////////////////8AAAAA4AMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
 
 const TINTS = ['#b6f5a0', '#6fe3d6', '#6f95dc'].map((h) => new THREE.Color(h));
 
@@ -163,6 +168,53 @@ async function setup(root) {
     return out;
   }
 
+  /* Globus: Landmasse als Punktraster (Weltkarte 1°, aus Natural Earth),
+     Basel als heller Punkt, Lichtbögen von Basel zu Städten weltweit */
+  let globeT = null;
+  function globeShape() {
+    const bits = Uint8Array.from(atob(WORLD_MASK), (c) => c.charCodeAt(0));
+    const isLand = (lat, lon) => {
+      const x = ((Math.floor(lon + 180) % 360) + 360) % 360, y = Math.min(179, Math.max(0, Math.floor(90 - lat)));
+      const i = y * 360 + x; return (bits[i >> 3] >> (i & 7)) & 1;
+    };
+    const R = 0.82, D = Math.PI / 180;
+    const ll = (lat, lon, r) => [r * Math.cos(lat * D) * Math.sin(lon * D), r * Math.sin(lat * D), r * Math.cos(lat * D) * Math.cos(lon * D)];
+    const unit = (lat, lon) => ll(lat, lon, 1);
+    const BASEL = [47.56, 7.59];
+    const CITIES = [[40.71, -74.0], [1.35, 103.82], [35.68, 139.69], [37.77, -122.42], [-23.55, -46.63], [-33.87, 151.21], [25.2, 55.27], [51.5, -0.12]];
+    const out = new Float32Array(COUNT * 3);
+    globeT = new Float32Array(COUNT);
+    const STEP = 1.4;                                   // Rasterabstand in Grad → Punktmatrix-Look
+    for (let i = 0; i < COUNT; i++) {
+      const r = i % 100;
+      let p, t;
+      if (r < 70) {                                     // Land (gerastert)
+        let lat, lon, tries = 0;
+        do { lat = Math.asin(rnd() * 2 - 1) / D; lon = rnd() * 360 - 180; tries++; } while (!isLand(lat, lon) && tries < 60);
+        lat = Math.round(lat / STEP) * STEP; lon = Math.round(lon / STEP) * STEP;
+        p = ll(lat + (rnd() - .5) * 0.25, lon + (rnd() - .5) * 0.25, R);
+        t = (lon + 180) / 360;
+      } else if (r < 75) {                              // Ozean, ganz dünn → Kugel bleibt ablesbar
+        const lat = Math.asin(rnd() * 2 - 1) / D, lon = rnd() * 360 - 180;
+        p = ll(lat, lon, R * (0.995 + rnd() * 0.01)); t = (lon + 180) / 360;
+      } else if (r < 80) {                              // Basel
+        const a = rnd() * Math.PI * 2, d = Math.pow(rnd(), 1.6) * 1.6;
+        p = ll(BASEL[0] + Math.sin(a) * d, BASEL[1] + Math.cos(a) * d / Math.cos(BASEL[0] * D), R * 1.005);
+        t = 0;
+      } else {                                          // Lichtbögen Basel → Stadt
+        const c = CITIES[i % CITIES.length], tt = rnd();
+        const a = unit(BASEL[0], BASEL[1]), b = unit(c[0], c[1]);
+        const om = Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
+        const s0 = Math.sin((1 - tt) * om) / Math.sin(om), s1 = Math.sin(tt * om) / Math.sin(om);
+        const lift = R * (1 + 0.22 * Math.sin(Math.PI * tt) * (om / Math.PI + 0.3));
+        p = [0, 1, 2].map((k) => (a[k] * s0 + b[k] * s1) * lift + (rnd() - .5) * 0.006);
+        t = tt;
+      }
+      out.set(p, i * 3); globeT[i] = t;
+    }
+    return out;
+  }
+
   function qubitShape() {
     const out = new Float32Array(COUNT * 3);
     const R = 0.74, ga = Math.PI * (3 - Math.sqrt(5));
@@ -214,11 +266,13 @@ async function setup(root) {
   }
 
   const shapes = words.map(wordShape);
-  const IDX_SPHERE = shapes.length; shapes.push(qubitShape());
+  const VISUAL2 = (root.getAttribute('data-ps-visual') || 'globe').trim();
+  const IDX_SPHERE = shapes.length; shapes.push(VISUAL2 === 'qubit' ? qubitShape() : globeShape());
   const IDX_RESULT = shapes.length; shapes.push(resultShape());
   // Verlaufsparameter je Form (für die Licht-Pulse wie im Hero): Wörter links → rechts, Kugel rundherum, Logo entlang der Schleife
   const shapeT = shapes.map((sh, k) => {
     if (k === IDX_RESULT) return resultT;
+    if (k === IDX_SPHERE && globeT) return globeT;
     const t = new Float32Array(COUNT);
     for (let i = 0; i < COUNT; i++) {
       const x = sh[i * 3], y = sh[i * 3 + 1], z = sh[i * 3 + 2];
@@ -291,7 +345,7 @@ async function setup(root) {
     uT: { value: 0 }, uBurst: { value: 0 }, uScale: { value: DPR }, uFit: { value: 1 },
     uSize: { value: settings.size }, uGlow: { value: settings.glow }, uJitter: { value: settings.shimmer },
     uFlowTime: { value: 0 }, uShimmerTime: { value: 0 }, uPulse: { value: settings.pulse }, uBlend: { value: settings.blend },
-    uSpinA: { value: 0 }, uSpinB: { value: 0 }, uAng: { value: 0 },
+    uSpinA: { value: 0 }, uSpinB: { value: 0 }, uAng: { value: 0 }, uTilt: { value: 0.38 }, uBackFade: { value: 0 },
     uMouse: { value: new THREE.Vector2(0, 0) }, uMouseB: { value: new THREE.Vector2(0, 0) }, uMousePresence: { value: 0 },
     uMouseAmt: { value: settings.mouse }, uAspect: { value: 1 }, uLayer: { value: 0 }
   };
@@ -301,12 +355,12 @@ async function setup(root) {
     blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor,
     vertexShader: /* glsl */`
       attribute vec3 aTo; attribute vec3 aScatter; attribute vec3 aColor; attribute vec4 aRand; attribute float aTFrom; attribute float aTTo;
-      uniform float uT, uBurst, uScale, uFit, uSize, uSpinA, uSpinB, uAng, uAspect, uMousePresence, uMouseAmt, uJitter, uFlowTime, uShimmerTime, uPulse, uBlend, uLayer;
+      uniform float uT, uBurst, uScale, uFit, uSize, uSpinA, uSpinB, uAng, uTilt, uBackFade, uAspect, uMousePresence, uMouseAmt, uJitter, uFlowTime, uShimmerTime, uPulse, uBlend, uLayer;
       uniform vec2 uMouse, uMouseB;
       varying vec3 vColor; varying float vAlpha; varying float vPulse; varying float vBlur;
       vec3 spin(vec3 p, float on){
         if (on < 0.5) return p;
-        float a = uAng, t = 0.38;
+        float a = uAng, t = uTilt;
         p.xz = mat2(cos(a), -sin(a), sin(a), cos(a)) * p.xz;
         p.yz = mat2(cos(t), -sin(t), sin(t), cos(t)) * p.yz;
         return p;
@@ -315,6 +369,9 @@ async function setup(root) {
         vec3 a = spin(position, uSpinA), b = spin(aTo, uSpinB);
         float m = smoothstep(aRand.z * 0.35, aRand.z * 0.35 + 0.65, uT);   // gestaffelt wie der Kryostat-Morph
         vec3 p = mix(a, b, m);
+        // Globus: Rückseite ausblenden, damit die Kontinente lesbar bleiben
+        float spinW = mix(uSpinA, uSpinB, m) * uBackFade;
+        float front = mix(1.0, mix(0.06, 1.0, smoothstep(-0.15, 0.3, p.z / 0.82)), spinW);
         float burst = sin(3.14159 * m) * uBurst * (0.55 + 0.45 * aRand.w);
         p = mix(p, aScatter, burst * 0.6);
         float ph = aRand.y * 6.2831;
@@ -347,10 +404,11 @@ async function setup(root) {
         s *= 1.0 + vPulse * 0.9 + push * 1.5 + bl * 2.2;
         vBlur = clamp(bl, 0.0, 1.0);
         s *= mix(1.0, 0.8, burst);
-        if (uLayer > 0.5) s = 26.0 * (0.6 + aRand.x) * (1.0 - burst);
+        s *= mix(0.55, 1.0, front);
+        if (uLayer > 0.5) s = 26.0 * (0.6 + aRand.x) * (1.0 - burst) * front * mix(1.0, 0.5, spinW);
         gl_PointSize = uSize * s * uScale * (3.6 / -mv.z);
         vColor = aColor;
-        vAlpha = mix(1.0, 0.75, burst) * (0.8 + 0.2 * sin(uShimmerTime * (0.6 + aRand.z) + ph) * min(uJitter, 1.5)) / (1.0 + bl * 2.2);
+        vAlpha = front * mix(1.0, 0.75, burst) * (0.8 + 0.2 * sin(uShimmerTime * (0.6 + aRand.z) + ph) * min(uJitter, 1.5)) / (1.0 + bl * 2.2);
       }`,
     fragmentShader: /* glsl */`
       uniform float uGlow, uLayer;
@@ -381,6 +439,7 @@ async function setup(root) {
   group.add(new THREE.Points(glowGeo, glowMat));
   group.add(new THREE.Points(geo, mat));
   scene.add(group);
+  if (globeT) { uniforms.uTilt.value = -0.78; uniforms.uBackFade.value = 1; }   // Europa (Basel) in die Bildmitte gekippt
 
   /* ---------- Sternenfeld wie im Hero ---------- */
   const starTints = [[.71, .96, .63], [.44, .89, .84], [.44, .58, .86], [1, 1, 1], [1, 1, 1]];
@@ -456,6 +515,7 @@ async function setup(root) {
     const st = stateAt(smooth);
     const pair = st.a + '>' + st.b;
     if (pair !== lastPair) {
+      if (globeT && st.b === IDX_SPHERE && st.a !== IDX_SPHERE) uniforms.uAng.value = -0.6;   // Basel dreht während Schritt 2 durch die Mitte
       aFrom.set(shapes[st.a]); aTo.set(shapes[st.b]); aTFrom.set(shapeT[st.a]); aTTo.set(shapeT[st.b]);
       fromAttr.needsUpdate = true; toAttr.needsUpdate = true; tFromAttr.needsUpdate = true; tToAttr.needsUpdate = true;
       lastPair = pair;
@@ -467,7 +527,7 @@ async function setup(root) {
     starU.uTime.value = now / 1000;
     uniforms.uFlowTime.value += dt * 0.09 * settings.flow;
     uniforms.uShimmerTime.value += dt;
-    uniforms.uAng.value += reduced ? 0 : dt * 0.35;
+    uniforms.uAng.value += reduced ? 0 : dt * (globeT ? 0.16 : 0.35);
     // zähes Nachziehen (bildratenunabhängig), wie im Hero
     const k = (rate) => 1 - Math.exp(-dt * rate / (0.25 + settings.viscosity));
     uniforms.uMouse.value.lerp(mouseTarget, k(3.0));
