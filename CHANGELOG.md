@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.25.0
+
+- Particle Story übernimmt Optik und Verhalten des Home-Heros: Logo-Farben, Kern + Halo, Nebel-Layer, Licht-Pulse entlang der Form, Flirren, Sternenfeld, zähe Maus-Unschärfe, Ziehen dreht die Form
+- Gleiche Regler wie der Hero (`data-ps-size`, `-glow`, `-flow`, `-pulse`, `-shimmer`, `-mouse`, `-viscosity`, `-blend`) mit den Home-Werten als Default; 20000 / 9000 Partikel
+
 ## v1.24.0
 
 - Particle Story läuft zeitbasiert in Schleife statt per Scroll (`data-ps-duration="9 7 7"`), pausiert außerhalb des Viewports
