@@ -1,24 +1,25 @@
 /* =====================================================
-   Particle Story – gepinnte Scroll-Story mit Partikeln
+   Particle Story – Partikel-Story in drei Schritten
 
-   Drei Schritte, passend zum Text daneben:
+   Läuft zeitbasiert in Schleife, sobald die Section im Bild ist
+   (pausiert außerhalb). Drei Schritte, passend zum Text daneben:
      1. Hype    – Schlagworte formen sich und zerfallen wieder
      2. Quantum – Partikel werden zur rotierenden Qubit-Kugel
      3. Result  – alles läuft im Logo-Icon zusammen
 
    Struktur (Attribute, Klassen frei):
-     [data-particle-story]      Section, z. B. 300vh hoch (Scroll-Strecke)
-       [data-ps-sticky]         position: sticky; top: 0; height: 100vh
-         [data-ps-canvas]       leerer Div, in den das Canvas kommt
-         [data-ps-step] × 3     Text je Schritt (werden übereinander gestapelt)
-         [data-ps-indicator]    optional: leerer Div, bekommt drei Balken
+     [data-particle-story]      Section, z. B. 100vh hoch
+       [data-ps-canvas]         leerer Div, in den das Canvas kommt
+       [data-ps-step] × 3       Text je Schritt (werden übereinander gestapelt)
+       [data-ps-indicator]      optional: leerer Div, bekommt drei Balken
+                                (Fortschritt je Schritt, Klick springt dorthin)
 
    Optionen (auf [data-particle-story]):
      data-ps-words="Dotcom,Cloud,Blockchain,Metaverse,AI"   Schlagworte in Schritt 1
      data-ps-count / data-ps-count-mobile  Partikelanzahl (Default 9000 / 5000)
      data-ps-size                          Partikelgröße (Default 1)
      data-ps-glow                          Helligkeit (Default 1)
-     data-ps-steps="0.36 0.7"              Grenzen zwischen den Schritten (Anteil der Scroll-Strecke)
+     data-ps-duration="9 7 7"              Sekunden je Schritt (ein Wert = alle gleich)
 
    Logo-Form aus quantumbasel.data.js (window.LOGO_PARTICLES_DATA),
    ohne die Datei endet Schritt 3 in einer steigenden Kurve.
@@ -34,8 +35,9 @@ const CSS = `
 [data-ps-steps-stack]>[data-ps-step].is-past{transform:translateY(-1.25rem)}
 [data-ps-canvas]{position:relative}
 [data-ps-canvas]>canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
-[data-ps-indicator]{display:flex;gap:.375rem}
-.ps-seg{flex:1;height:2px;border-radius:2px;background:var(--ps-track,rgba(255,255,255,.18));overflow:hidden}
+[data-ps-indicator]{display:flex;gap:.375rem;width:100%;max-width:15rem}
+.ps-seg{flex:1;height:2px;box-sizing:content-box;padding:.5rem 0;cursor:pointer;background:var(--ps-track,rgba(255,255,255,.18));background-clip:content-box}
+.ps-seg>i{border-radius:2px}
 .ps-seg>i{display:block;height:100%;background:var(--ps-fill,#fff);transform:scaleX(0);transform-origin:left center}
 @media (prefers-reduced-motion:reduce){[data-ps-steps-stack]>[data-ps-step]{transition:none!important;transform:none!important}}
 `;
@@ -58,7 +60,11 @@ async function setup(root) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isMobile = matchMedia('(max-width: 767px)').matches;
   const opt = (k, d) => { const v = parseFloat(root.getAttribute('data-ps-' + k)); return isFinite(v) ? v : d; };
-  const bounds = (root.getAttribute('data-ps-steps') || '0.36 0.7').split(/[\s,]+/).map(parseFloat);
+  let durs = (root.getAttribute('data-ps-duration') || '9 7 7').split(/[\s,]+/).map(parseFloat).filter((v) => v > 0);
+  if (!durs.length) durs = [9, 7, 7];
+  while (durs.length < 3) durs.push(durs[durs.length - 1]);
+  const TOTAL = durs[0] + durs[1] + durs[2];
+  const bounds = [durs[0] / TOTAL, (durs[0] + durs[1]) / TOTAL];
   const words = (root.getAttribute('data-ps-words') || 'Dotcom,Cloud,Blockchain,Metaverse,AI').split(',').map((w) => w.trim()).filter(Boolean);
 
   /* ---------- Text-Schritte stapeln ---------- */
@@ -74,9 +80,19 @@ async function setup(root) {
     indicator.innerHTML = '';
     segs = [0, 1, 2].map(() => {
       const s = document.createElement('span'); s.className = 'ps-seg';
+      s.setAttribute('role', 'button'); s.setAttribute('tabindex', '0');
       const f = document.createElement('i'); s.appendChild(f); indicator.appendChild(s); return f;
     });
+    segs.forEach((f, i) => {
+      const seg = f.parentElement;
+      seg.setAttribute('aria-label', 'Schritt ' + (i + 1) + ' von 3');
+      const go = () => jumpTo(i);
+      seg.addEventListener('click', go);
+      seg.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
   }
+  let clock = 0;                                   // Sekunden in der Schleife
+  function jumpTo(i) { clock = [0, durs[0], durs[0] + durs[1]][i] + 0.001; }
   let activeStep = -1;
   function setStep(i) {
     if (i === activeStep) return;
@@ -199,10 +215,12 @@ async function setup(root) {
   // Schritt 1: Wörter gleichmäßig verteilt, Schritt 2: Kugel, Schritt 3: Logo
   const [b1, b2] = bounds;
   const keys = [];
-  words.forEach((_, i) => keys.push({ p: 0.02 + (b1 - 0.06) * (i / Math.max(1, words.length - 1)), s: i, burst: 0.9 }));
+  words.forEach((_, i) => keys.push({ p: (b1 - 0.05) * (i / Math.max(1, words.length - 1)), s: i, burst: 0.9 }));
   keys.push({ p: b1 + 0.06, s: IDX_SPHERE, burst: 0.5 });
   keys.push({ p: b2 - 0.04, s: IDX_SPHERE, burst: 0 });
-  keys.push({ p: b2 + 0.1, s: IDX_RESULT, burst: 0.35 });
+  keys.push({ p: b2 + (1 - b2) * 0.3, s: IDX_RESULT, burst: 0.35 });
+  keys.push({ p: 1 - (1 - b2) * 0.12, s: IDX_RESULT, burst: 0 });
+  keys.push({ p: 1, s: 0, burst: 0.9 });           // zurück zum ersten Wort → nahtlose Schleife
 
   function stateAt(p) {
     if (p <= keys[0].p) return { a: keys[0].s, b: keys[0].s, t: 0, burst: 0 };
@@ -211,7 +229,7 @@ async function setup(root) {
       if (p <= k1.p) {
         const raw = (p - k0.p) / (k1.p - k0.p);
         // Wort hält kurz, bevor es zerfällt
-        const hold = k0.s < words.length ? 0.28 : 0;
+        const hold = k0.s < words.length ? 0.5 : 0;
         const t = Math.min(1, Math.max(0, (raw - hold) / (1 - hold)));
         return { a: k0.s, b: k1.s, t, burst: k1.burst };
       }
@@ -325,24 +343,19 @@ async function setup(root) {
   /* ---------- Loop ---------- */
   let inView = false, raf = null, lastPair = '';
   new IntersectionObserver(([e]) => {
+    const was = inView;
     inView = e.isIntersecting;
+    if (inView && !was) { last = performance.now(); }
     if (inView && !raf) raf = requestAnimationFrame(frame);
-  }, { rootMargin: '10% 0px' }).observe(root);
+  }, { threshold: 0.25 }).observe(root);
 
-  function progress() {
-    const r = root.getBoundingClientRect();
-    const dist = r.height - innerHeight;
-    if (dist <= 0) return 0;
-    return Math.min(1, Math.max(0, -r.top / dist));
-  }
-
-  let smooth = progress(), last = performance.now();
+  let last = performance.now();
   function frame(now) {
     if (!inView) { raf = null; return; }
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    const target = progress();
-    smooth += (target - smooth) * (reduced ? 1 : 1 - Math.exp(-dt * 7));
+    if (!document.hidden) clock = (clock + dt) % TOTAL;
+    const smooth = clock / TOTAL;
 
     const st = stateAt(smooth);
     const pair = st.a + '>' + st.b;

@@ -3,8 +3,8 @@
 <style>
 body{margin:0;background:#121212;color:#fff;font-family:"Helvetica Neue",Arial,sans-serif}
 .hero{height:100vh;display:grid;place-items:center;font-size:56px}
-.story{height:300vh}
-.sticky{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center}
+.story{height:100vh}
+.sticky{height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center}
 .canvas{height:100vh}
 .text{padding:0 8vw 0 2vw;max-width:620px}
 .text h2{font-size:48px;line-height:1.05;margin:0 0 48px;font-weight:500;letter-spacing:-.02em}
@@ -13,12 +13,12 @@ body{margin:0;background:#121212;color:#fff;font-family:"Helvetica Neue",Arial,s
 .glow{background:linear-gradient(90deg,#baf7ad,#76e3e0,#6fb8e0);-webkit-background-clip:text;color:transparent}
 .ind{margin-top:48px;max-width:240px}
 .after{height:100vh;display:grid;place-items:center;background:#fbfbfb;color:#121212;font-size:40px}
-@media (max-width:767px){.story{height:250vh}.sticky{grid-template-columns:1fr;grid-template-rows:45vh 1fr;align-items:start}.canvas{height:45vh}.text{padding:0 24px}.text h2{font-size:32px;margin-bottom:24px}.step p{font-size:20px}}
+@media (max-width:767px){.story{height:auto}.sticky{grid-template-columns:1fr;grid-template-rows:45vh 1fr;align-items:start}.canvas{height:45vh}.text{padding:0 24px}.text h2{font-size:32px;margin-bottom:24px}.step p{font-size:20px}}
 </style></head>
 <body>
 <section class="hero">About Hero</section>
 <section class="story" data-particle-story>
-  <div class="sticky" data-ps-sticky>
+  <div class="sticky">
     <div class="canvas" data-ps-canvas></div>
     <div class="text">
       <h2>From quantum hype to results for your business</h2>

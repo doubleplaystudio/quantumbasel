@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.24.0
+
+- Particle Story läuft zeitbasiert in Schleife statt per Scroll (`data-ps-duration="9 7 7"`), pausiert außerhalb des Viewports
+- Indikator: volle Breite (max. 15rem) statt zusammengeschoben, Klick auf einen Balken springt zum Schritt
+- Wörter stehen länger, bevor sie zerfallen
+
 ## v1.23.0
 
 - Neu: `particle-story/particle-story.js` – gepinnte Scroll-Story mit Partikeln (Schlagworte → Qubit-Kugel → Logo), drei Text-Schritte mit Überblendung und Fortschritts-Indikator
