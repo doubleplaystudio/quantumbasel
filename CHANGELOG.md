@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.23.0
+
+- Neu: `particle-story/particle-story.js` – gepinnte Scroll-Story mit Partikeln (Schlagworte → Qubit-Kugel → Logo), drei Text-Schritte mit Überblendung und Fortschritts-Indikator
+
 ## v1.22.0
 
 - Neu: `text-reveal/text-reveal.js` – Text-/Box-Animationen für alle Seiten ohne Three.js, inkl. On-Load-Animation (`data-lp-onload` / `="words"`)

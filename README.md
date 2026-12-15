@@ -20,8 +20,8 @@ WebGL-Partikel-Hero (Three.js). Die Logo-Form kommt aus `quantumbasel.data.js`, 
 Die Partikeldaten sind ca. 210 KB groß und passen damit nicht in Webflows Custom-Code-Felder (Limit: 50.000 Zeichen). Beide Dateien liegen in diesem Repo und werden per jsDelivr über ein Release-Tag geladen:
 
 ```
-https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.22.0/logo-particles/logo-particles.js
-https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.22.0/logo-particles/quantumbasel.data.js
+https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.23.0/logo-particles/logo-particles.js
+https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.23.0/logo-particles/quantumbasel.data.js
 ```
 
 Three.js lädt das Modul selbst von jsDelivr (v0.170, gepinnt).
@@ -50,9 +50,9 @@ Außerdem:
 ## 3. Custom Code (Page Settings → Before `</body>`)
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.22.0/logo-particles/quantumbasel.data.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.22.0/logo-particles/kryostat.data.js"></script>
-<script type="module" src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.22.0/logo-particles/logo-particles.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.23.0/logo-particles/quantumbasel.data.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.23.0/logo-particles/kryostat.data.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.23.0/logo-particles/logo-particles.js"></script>
 ```
 
 Die Data-Datei muss **vor** dem Modul geladen werden.
@@ -140,7 +140,7 @@ Ergänzt Baselines `nav-theme`, ohne Baseline zu ändern. Die Section hinter der
 Einbinden (Before `</body>`, nach Baseline):
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.22.0/nav-bg/nav-bg.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.23.0/nav-bg/nav-bg.js"></script>
 ```
 
 Bei offenem Dropdown/Menü (`data-nav-open`) zeigt die Leiste die Farbe der aktuellen Section. `window.NavBg.refresh()` liest die Sections neu ein (z. B. nach Page-Transitions).
@@ -172,7 +172,7 @@ Leerer Div mit `data-logo-particles="cycle-indicator"`, z. B. unten mittig im He
 Dieselben Text-/Box-Animationen wie auf der Home – ohne Three.js, für jede Seite. **Global** laden, im Footer **vor** `logo-particles.js` (die Home übernimmt dann diese Logik automatisch):
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.22.0/text-reveal/text-reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.23.0/text-reveal/text-reveal.js"></script>
 ```
 
 Global im Head (verhindert Aufblitzen):
@@ -192,3 +192,24 @@ Global im Head (verhindert Aufblitzen):
 | `data-lp-delay="300"` | Startzeit dieses Elements in ms (sonst gestaffelt in DOM-Reihenfolge) |
 
 Die Partikel-Scripts (`logo-particles`, Daten-Dateien, Head-Snippet mit `lp-intro-done`) gehören nur auf die Home.
+
+## Particle Story (particle-story/particle-story.js)
+
+Gepinnte Scroll-Story für dunkle Sections: Links bauen Partikel Schlagworte auf und lassen sie zerfallen (Hype), werden dann zur rotierenden Qubit-Kugel (Quantum) und laufen am Ende im Logo-Icon zusammen (Result). Rechts wechseln die drei Text-Schritte.
+
+| Element | Attribut | Hinweis |
+|---|---|---|
+| Section | `data-particle-story` | Höhe = Scroll-Strecke, z. B. 300vh (Mobile 250vh) |
+| Sticky-Wrapper | `data-ps-sticky` | `position: sticky; top: 0; height: 100vh` |
+| Canvas-Slot | `data-ps-canvas` | leerer Div, bekommt das Canvas (100 % Breite und Höhe) |
+| Text je Schritt | `data-ps-step` | drei Stück, untereinander anlegen – das Script stapelt sie |
+| Indikator | `data-ps-indicator` | optional, leerer Div, bekommt drei Balken (`--ps-fill`, `--ps-track`) |
+
+Optionen auf der Section: `data-ps-words="Dotcom,Cloud,Blockchain,Metaverse,AI"`, `data-ps-steps="0.36 0.7"` (Grenzen der Schritte), `data-ps-count` / `data-ps-count-mobile` (9000 / 5000), `data-ps-size`, `data-ps-glow`.
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.23.0/logo-particles/quantumbasel.data.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.23.0/particle-story/particle-story.js"></script>
+```
+
+`quantumbasel.data.js` liefert die Logo-Form für Schritt 3 (ist sie global schon eingebunden, reicht die zweite Zeile). Testseite: `example/story.html`.
