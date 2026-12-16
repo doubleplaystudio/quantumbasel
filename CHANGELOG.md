@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.30.0
+
+- Partner Particles: zurück zum Morph von Logo zu Logo (Slider aus v1.29.0 entfernt)
+- Partner Particles: Sternenhimmel über die ganze Section (2D-Canvas hinter dem Inhalt, funkelt und driftet leise, pausiert außerhalb des Viewports), Dichte per `data-pp-stars`
+
 ## v1.29.0
 
 - Partner Particles als Logo-Slider: Logo in der Mitte, Nachbarn links und rechts als Partikelhaufen; alles rückt eine Stelle weiter (rechts → Mitte formt das Logo, Mitte → links zerfällt). Neue Optionen `data-pp-spacing`, `data-pp-heap`; `data-pp-count` zählt jetzt die sichtbaren Partikel gesamt.
