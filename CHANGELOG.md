@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.29.0
+
+- Partner Particles als Logo-Slider: Logo in der Mitte, Nachbarn links und rechts als Partikelhaufen; alles rückt eine Stelle weiter (rechts → Mitte formt das Logo, Mitte → links zerfällt). Neue Optionen `data-pp-spacing`, `data-pp-heap`; `data-pp-count` zählt jetzt die sichtbaren Partikel gesamt.
+
 ## v1.28.0
 
 - Particle Story: Canvas ragt über den Slot hinaus (`data-ps-bleed`, Default 0.5 / Mobile 0.25) und blendet zum Rand weich aus – beim Morphen sind die Partikel nicht mehr in einem Rahmen abgeschnitten. Die Form bleibt auf die Slot-Fläche eingepasst.

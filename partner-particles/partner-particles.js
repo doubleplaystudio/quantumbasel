@@ -1,6 +1,13 @@
 /* =====================================================
-   Partner Particles – Partner-Logos als Partikel, die von
-   einem Logo ins nächste morphen (statt Logo-Slider)
+   Partner Particles – Logo-Slider aus Partikeln
+
+   In der Mitte steht ein Logo, links und rechts liegen die
+   Nachbarn als Partikelhaufen. Alle paar Sekunden rückt alles
+   eine Stelle weiter: der rechte Haufen wandert in die Mitte
+   und formt sein Logo, das mittlere zerfällt nach links zum
+   Haufen, der linke Haufen verschwindet, rechts kommt der
+   nächste nach. So sieht man auf einen Blick, dass es mehrere
+   Partner sind.
 
    Optik und Verhalten wie der Home-Hero (Kern + Halo, Nebel,
    Licht-Pulse, Flirren, Sternenfeld, Maus-Unschärfe, Ziehen).
@@ -16,10 +23,12 @@
                                  (Fortschritt, Klick springt zum Logo)
 
    Optionen (auf [data-partner-particles]):
-     data-pp-hold="3.5"          Sekunden, die ein Logo steht
-     data-pp-morph="1.6"         Sekunden für den Übergang
+     data-pp-hold="3.5"          Sekunden, die ein Logo in der Mitte steht
+     data-pp-morph="1.6"         Sekunden für das Weiterrücken
+     data-pp-spacing="2.3"       Abstand der Haufen zur Mitte (Logo-Breite = 2)
+     data-pp-heap="0.35"         Helligkeit der Haufen (0–1)
      data-pp-color="brand"       brand = Verlaufsfarben (Default), logo = Originalfarben
-     data-pp-count / data-pp-count-mobile   Partikel (Default 14000 / 7000)
+     data-pp-count / data-pp-count-mobile   sichtbare Partikel gesamt (Default 18000 / 9000)
      data-pp-size, -glow, -flow, -pulse, -shimmer, -mouse, -viscosity, -blend
                                  wie beim Hero (gleiche Defaults)
 
@@ -31,7 +40,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 
 const CSS = `
 [data-pp-canvas]{position:relative}
-[data-pp-canvas]>canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+[data-pp-canvas]>canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;-webkit-mask-image:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent)}
 img[data-pp-logo]{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;opacity:0}
 [data-pp-name]{transition:opacity .4s ease}
 [data-pp-name].is-out{opacity:0}
@@ -70,6 +79,7 @@ async function setup(root) {
   const isMobile = matchMedia('(max-width: 767px)').matches;
   const opt = (k, d) => { const v = parseFloat(root.getAttribute('data-pp-' + k)); return isFinite(v) ? v : d; };
   const HOLD = opt('hold', 3.5), MORPH = opt('morph', 1.6), SLOT = HOLD + MORPH;
+  const SP = opt('spacing', 2.3), HEAP = Math.min(1, Math.max(0, opt('heap', 0.35)));
   const colorMode = (root.getAttribute('data-pp-color') || 'brand').trim();
   if (!slot || !imgs.length) return;
   if (nameEl) { nameEl.setAttribute('aria-live', 'polite'); }
@@ -94,7 +104,9 @@ async function setup(root) {
 
 
 
-  const COUNT = Math.round(isMobile ? opt('count-mobile', 7000) : opt('count', 14000));
+  // 4 Gruppen à G Partikel: links, Mitte, rechts, eine wartet unsichtbar
+  const G = Math.round((isMobile ? opt('count-mobile', 9000) : opt('count', 18000)) / 3);
+  const GROUPS = 4, COUNT = G * GROUPS;
   const STARS = isMobile ? 400 : 900;
   const rnd = (() => { let s = 4242; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
   const sphere = (r0, r1) => {
@@ -131,8 +143,8 @@ async function setup(root) {
     if (n < 50) return null;
     const bw = x1 - x0 + 1, bh = y1 - y0 + 1, sc = Math.min(BOX_W / bw, BOX_H / bh);
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-    const pos = new Float32Array(COUNT * 3), t = new Float32Array(COUNT), cc = new Float32Array(COUNT * 3);
-    for (let i = 0; i < COUNT; i++) {
+    const pos = new Float32Array(G * 3), t = new Float32Array(G), cc = new Float32Array(G * 3);
+    for (let i = 0; i < G; i++) {
       const j = Math.floor(rnd() * n);
       const x = (px[j * 2] - cx + (rnd() - .5)) * sc, y = -(px[j * 2 + 1] - cy + (rnd() - .5)) * sc;
       pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = (rnd() - .5) * 0.05;
@@ -148,18 +160,30 @@ async function setup(root) {
   const logos = (await Promise.all(imgs.map(sample))).filter(Boolean);
   if (!logos.length) { root.classList.add('pp-no-logos'); return; }
   const shapes = logos.map((l) => l.pos), shapeT = logos.map((l) => l.t), shapeCol = logos.map((l) => l.col);
-  const N = logos.length, TOTAL = N * SLOT;
+  const N = logos.length;
+  const mod = (a, n) => ((a % n) + n) % n;
+
+  // Partikelhaufen: weiche Wolke, je Logo leicht anders (eigene Zufallsform)
+  const heaps = logos.map(() => {
+    const h = new Float32Array(G * 3);
+    const sx = 0.46 + rnd() * 0.08, sy = 0.32 + rnd() * 0.06;
+    for (let i = 0; i < G; i++) {
+      // Gauß-Verteilung (Box-Muller), dichter Kern, ausfransender Rand
+      const u = Math.max(1e-6, rnd()), v = rnd(), r = Math.sqrt(-2 * Math.log(u)) * 0.5, a = v * Math.PI * 2;
+      h[i * 3] = Math.cos(a) * r * sx; h[i * 3 + 1] = Math.sin(a) * r * sy; h[i * 3 + 2] = (rnd() - .5) * 0.25;
+    }
+    return h;
+  });
 
   /* ---------- Name + Indikator ---------- */
   let segs = [];
-  let clock = 0;
   if (indicator && N > 1) {
     indicator.innerHTML = '';
     segs = logos.map((l, i) => {
       const s = document.createElement('span'); s.className = 'pp-seg';
       s.setAttribute('role', 'button'); s.setAttribute('tabindex', '0'); s.setAttribute('aria-label', l.name || ('Logo ' + (i + 1)));
       const f = document.createElement('i'); s.appendChild(f); indicator.appendChild(s);
-      const go = () => { clock = i * SLOT - MORPH + 0.001; if (clock < 0) clock += TOTAL; };
+      const go = () => jump(i);
       s.addEventListener('click', go);
       s.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
       return f;
@@ -194,9 +218,11 @@ async function setup(root) {
     }
     aRand.set([rnd(), rnd(), rnd(), rnd()], i * 4);
   }
-  aFrom.set(shapes[0]); aTo.set(shapes[0]); aTFrom.set(shapeT[0]); aTTo.set(shapeT[0]);
+
   const aColTo = new Float32Array(COUNT * 3);
-  if (colorMode === 'logo') { aColor.set(shapeCol[0]); aColTo.set(shapeCol[0]); } else aColTo.set(aColor);
+  aColTo.set(aColor);
+  const brandCol = aColor.slice();                         // Verlaufsfarben (Modus brand)
+  const aVisFrom = new Float32Array(COUNT), aVisTo = new Float32Array(COUNT);
   const geo = new THREE.BufferGeometry();
   const fromAttr = new THREE.BufferAttribute(aFrom, 3), toAttr = new THREE.BufferAttribute(aTo, 3);
   const tFromAttr = new THREE.BufferAttribute(aTFrom, 1), tToAttr = new THREE.BufferAttribute(aTTo, 1);
@@ -209,6 +235,9 @@ async function setup(root) {
   geo.setAttribute('aColor', colAttr);
   geo.setAttribute('aColTo', colToAttr);
   geo.setAttribute('aRand', new THREE.BufferAttribute(aRand, 4));
+  const visFromAttr = new THREE.BufferAttribute(aVisFrom, 1), visToAttr = new THREE.BufferAttribute(aVisTo, 1);
+  geo.setAttribute('aVisFrom', visFromAttr);
+  geo.setAttribute('aVisTo', visToAttr);
 
   const uniforms = {
     uT: { value: 0 }, uBurst: { value: 0 }, uScale: { value: DPR }, uFit: { value: 1 },
@@ -223,7 +252,7 @@ async function setup(root) {
     uniforms, transparent: true, depthWrite: false, blending: THREE.CustomBlending,
     blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor,
     vertexShader: /* glsl */`
-      attribute vec3 aTo; attribute vec3 aScatter; attribute vec3 aColor; attribute vec3 aColTo; attribute vec4 aRand; attribute float aTFrom; attribute float aTTo;
+      attribute vec3 aTo; attribute vec3 aScatter; attribute vec3 aColor; attribute vec3 aColTo; attribute vec4 aRand; attribute float aVisFrom; attribute float aVisTo; attribute float aTFrom; attribute float aTTo;
       uniform float uT, uBurst, uScale, uFit, uSize, uSpinA, uSpinB, uAng, uTilt, uBackFade, uAspect, uMousePresence, uMouseAmt, uJitter, uFlowTime, uShimmerTime, uPulse, uBlend, uLayer;
       uniform vec2 uMouse, uMouseB;
       varying vec3 vColor; varying float vAlpha; varying float vPulse; varying float vBlur;
@@ -242,7 +271,8 @@ async function setup(root) {
         float spinW = mix(uSpinA, uSpinB, m) * uBackFade;
         float front = mix(1.0, mix(0.06, 1.0, smoothstep(-0.15, 0.3, p.z / 0.82)), spinW);
         float burst = sin(3.14159 * m) * uBurst * (0.55 + 0.45 * aRand.w);
-        p = mix(p, aScatter, burst * 0.6);
+        p += aScatter * 0.12 * burst;
+        float vis = mix(aVisFrom, aVisTo, m);
         float ph = aRand.y * 6.2831;
         p += 0.0045 * uJitter * vec3(sin(uShimmerTime*1.7+ph), cos(uShimmerTime*1.3+ph*1.7), sin(uShimmerTime*1.1+ph*2.3));
         p *= uFit;
@@ -273,11 +303,11 @@ async function setup(root) {
         s *= 1.0 + vPulse * 0.9 + push * 1.5 + bl * 2.2;
         vBlur = clamp(bl, 0.0, 1.0);
         s *= mix(1.0, 0.8, burst);
-        s *= mix(0.55, 1.0, front);
+        s *= mix(0.55, 1.0, front) * mix(0.4, 1.0, vis);
         if (uLayer > 0.5) s = 26.0 * (0.6 + aRand.x) * (1.0 - burst) * front * mix(1.0, 0.5, spinW);
         gl_PointSize = uSize * s * uScale * (3.6 / -mv.z);
         vColor = mix(aColor, aColTo, m);
-        vAlpha = front * mix(1.0, 0.75, burst) * (0.8 + 0.2 * sin(uShimmerTime * (0.6 + aRand.z) + ph) * min(uJitter, 1.5)) / (1.0 + bl * 2.2);
+        vAlpha = vis * front * mix(1.0, 0.75, burst) * (0.8 + 0.2 * sin(uShimmerTime * (0.6 + aRand.z) + ph) * min(uJitter, 1.5)) / (1.0 + bl * 2.2);
       }`,
     fragmentShader: /* glsl */`
       uniform float uGlow, uLayer;
@@ -302,9 +332,12 @@ async function setup(root) {
   const group = new THREE.Group();
   const glowMat = mat.clone();
   glowMat.uniforms = { ...uniforms, uLayer: { value: 1 } };
-  const glowGeo = geo.clone(); glowGeo.setDrawRange(0, Math.floor(COUNT * 0.12));
+  const glowGeo = geo.clone();
+  // Nebel aus 12 % jeder Gruppe (nicht nur der ersten), damit alle Logos gleich leuchten
+  const gIdx = []; for (let g = 0; g < GROUPS; g++) for (let i = 0; i < Math.floor(G * 0.12); i++) gIdx.push(g * G + i);
+  glowGeo.setIndex(gIdx);
   // Nebel-Layer teilt sich die Attribute mit den Partikeln (Updates beim Formwechsel greifen für beide)
-  ['position', 'aTo', 'aTFrom', 'aTTo', 'aColor', 'aColTo'].forEach((n) => glowGeo.setAttribute(n, geo.getAttribute(n)));
+  ['position', 'aTo', 'aTFrom', 'aTTo', 'aColor', 'aColTo', 'aVisFrom', 'aVisTo'].forEach((n) => glowGeo.setAttribute(n, geo.getAttribute(n)));
   group.add(new THREE.Points(glowGeo, glowMat));
   group.add(new THREE.Points(geo, mat));
   scene.add(group);
@@ -338,7 +371,9 @@ async function setup(root) {
     uniforms.uAspect.value = w / h;
     const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
     const halfW = halfH * camera.aspect;
-    uniforms.uFit.value = Math.min(1.25, (halfW * 0.9) / (BOX_W / 2), (halfH * 0.8) / (BOX_H / 2));
+    // Desktop: Mitte + beide Haufen passen hinein; schmal (Mobile): Haufen ragen halb aus dem Bild
+    const extent = halfW / halfH < 1.6 ? SP * 0.92 : SP + 0.45;
+    uniforms.uFit.value = Math.min(1.25, (halfW * 0.96) / extent, (halfH * 0.8) / (BOX_H / 2));
   }
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(slot);
   addEventListener('resize', resize);
@@ -363,8 +398,81 @@ async function setup(root) {
   addEventListener('pointercancel', () => { dragging = false; });
   document.addEventListener('mouseleave', () => { mouseIn = 0; });
 
-  /* ---------- Loop: Logo steht HOLD s, dann MORPH s ins nächste ---------- */
-  let inView = false, raf = null, lastPair = '';
+  /* ---------- Slider-Logik ----------
+     Logo L (fortlaufende Zahl, Logo-Index = L mod N) liegt in Gruppe L mod 4.
+     Bei Position c gilt je Gruppe die Rolle L − c:
+       −1 Haufen links · 0 Logo Mitte · 1 Haufen rechts · 2 wartet unsichtbar rechts
+     Beim Weiterrücken wandert der linke Haufen nach links aus dem Bild und wird
+     danach unsichtbar nach rechts gesetzt – als neuer Wartender. */
+  const groupLogo = new Array(GROUPS).fill(null), groupRole = new Array(GROUPS).fill(null);
+  const pendingWrap = new Array(GROUPS).fill(false);
+  let cur = 0, phase = 'hold', ptime = 0;
+
+  function fillTarget(g, L, role, out, tOut, colOut, visOut) {
+    const li = mod(L, N), o = g * G;
+    const x = role === 0 ? 0 : role === -1 ? -SP : role === 1 ? SP : role === -2 ? -SP * 1.7 : SP * 1.7;
+    const src = role === 0 ? shapes[li] : heaps[li];
+    for (let i = 0; i < G; i++) {
+      out[(o + i) * 3] = src[i * 3] + x; out[(o + i) * 3 + 1] = src[i * 3 + 1]; out[(o + i) * 3 + 2] = src[i * 3 + 2];
+    }
+    tOut.set(shapeT[li], o);
+    if (colorMode === 'logo') colOut.set(shapeCol[li], o * 3); else colOut.set(brandCol.subarray(o * 3, (o + G) * 3), o * 3);
+    visOut.fill(role === 0 ? 1 : (role === 1 || role === -1) ? HEAP : 0, o, o + G);
+  }
+
+  function layout(c, animate) {
+    const t = uniforms.uT.value;
+    if (animate) {                         // aktuellen Stand als Start übernehmen (auch mitten im Morph)
+      for (let k = 0; k < aFrom.length; k++) aFrom[k] += (aTo[k] - aFrom[k]) * t;
+      for (let k = 0; k < aTFrom.length; k++) aTFrom[k] += (aTTo[k] - aTFrom[k]) * t;
+      for (let k = 0; k < aColor.length; k++) aColor[k] += (aColTo[k] - aColor[k]) * t;
+      for (let k = 0; k < aVisFrom.length; k++) aVisFrom[k] += (aVisTo[k] - aVisFrom[k]) * t;
+    }
+    for (let g = 0; g < GROUPS; g++) {
+      let L = c - 1; while (mod(L, GROUPS) !== g) L++;
+      const role = L - c;
+      if (animate && groupRole[g] === -1 && groupLogo[g] !== L) {
+        // linker Haufen verlässt das Bild nach links, danach Neustart rechts
+        fillTarget(g, groupLogo[g], -2, aTo, aTTo, aColTo, aVisTo);
+        pendingWrap[g] = true;
+      } else {
+        fillTarget(g, L, role, aTo, aTTo, aColTo, aVisTo);
+        pendingWrap[g] = false;
+      }
+      if (!animate) {
+        fillTarget(g, L, role, aFrom, aTFrom, aColor, aVisFrom);
+      }
+      groupLogo[g] = L; groupRole[g] = role;
+    }
+    [fromAttr, toAttr, tFromAttr, tToAttr, colAttr, colToAttr, visFromAttr, visToAttr].forEach((a) => (a.needsUpdate = true));
+    uniforms.uT.value = animate ? 0 : 1;
+    cur = c;
+  }
+
+  function finishMorph() {
+    for (let g = 0; g < GROUPS; g++) {
+      if (!pendingWrap[g]) continue;
+      pendingWrap[g] = false;
+      fillTarget(g, groupLogo[g], groupRole[g], aTo, aTTo, aColTo, aVisTo);   // unsichtbar rechts
+    }
+    aFrom.set(aTo); aTFrom.set(aTTo); aColor.set(aColTo); aVisFrom.set(aVisTo);
+    [fromAttr, toAttr, tFromAttr, tToAttr, colAttr, colToAttr, visFromAttr, visToAttr].forEach((a) => (a.needsUpdate = true));
+    uniforms.uT.value = 1;
+  }
+
+  function step(c) { layout(c, true); phase = 'morph'; ptime = 0; setName(mod(c, N)); }
+  function jump(i) {
+    const now = mod(cur, N);
+    if (i === now) return;
+    const fwd = mod(i - now, N);
+    step(cur + fwd);
+  }
+
+  layout(0, false);
+  setName(0);
+
+  /* ---------- Loop ---------- */
+  let inView = false, raf = null;
   new IntersectionObserver(([e]) => {
     const was = inView;
     inView = e.isIntersecting;
@@ -376,23 +484,16 @@ async function setup(root) {
   function frame(now) {
     if (!inView) { raf = null; return; }
     raf = requestAnimationFrame(frame);
-    // rAF-Zeitstempel kann vor performance.now() liegen → dt nie negativ
     const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
-    if (!document.hidden && N > 1) clock = (clock + dt) % TOTAL;
-    if (!(clock >= 0)) clock = 0;
-
-    const idx = Math.min(N - 1, Math.floor(clock / SLOT)), local = clock - idx * SLOT;
-    const a = idx, b = (idx + 1) % N;
-    const t = local < HOLD ? 0 : (local - HOLD) / MORPH;
-    const pair = a + '>' + b;
-    if (pair !== lastPair) {
-      aFrom.set(shapes[a]); aTo.set(shapes[b]); aTFrom.set(shapeT[a]); aTTo.set(shapeT[b]);
-      fromAttr.needsUpdate = true; toAttr.needsUpdate = true; tFromAttr.needsUpdate = true; tToAttr.needsUpdate = true;
-      if (colorMode === 'logo') { aColor.set(shapeCol[a]); aColTo.set(shapeCol[b]); colAttr.needsUpdate = true; colToAttr.needsUpdate = true; }
-      lastPair = pair;
+    if (!document.hidden && N > 1) {
+      ptime += dt;
+      if (phase === 'hold' && ptime >= HOLD) step(cur + 1);
+      else if (phase === 'morph') {
+        uniforms.uT.value = Math.min(1, ptime / MORPH);
+        if (ptime >= MORPH) { finishMorph(); phase = 'hold'; ptime = 0; }
+      }
     }
-    uniforms.uT.value = N > 1 ? t : 0;
-    uniforms.uBurst.value = reduced ? 0 : 0.55;
+    uniforms.uBurst.value = reduced ? 0 : 0.5;
     starU.uTime.value = now / 1000;
     uniforms.uFlowTime.value += dt * 0.09 * settings.flow;
     uniforms.uShimmerTime.value += dt;
@@ -404,15 +505,13 @@ async function setup(root) {
     if (!dragging) { rot.tx += -rot.tx * (1 - Math.exp(-dt * 0.35)); rot.ty += -rot.ty * (1 - Math.exp(-dt * 0.25)); }
     group.rotation.set(rot.x, rot.y, 0);
 
-    // Name wechselt in der Mitte des Übergangs
-    setName(t > 0.5 ? b : a);
+    const ci = mod(cur, N);
     segs.forEach((f, i) => {
-      const v = i === a ? Math.min(1, local / SLOT) : 0;
+      const v = i === ci ? (phase === 'hold' ? Math.min(1, ptime / HOLD) : 0) : 0;
       f.style.transform = 'scaleX(' + v.toFixed(3) + ')';
     });
     renderer.render(scene, camera);
   }
-  setName(0);
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

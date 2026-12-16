@@ -20,8 +20,8 @@ WebGL-Partikel-Hero (Three.js). Die Logo-Form kommt aus `quantumbasel.data.js`, 
 Die Partikeldaten sind ca. 210 KB groß und passen damit nicht in Webflows Custom-Code-Felder (Limit: 50.000 Zeichen). Beide Dateien liegen in diesem Repo und werden per jsDelivr über ein Release-Tag geladen:
 
 ```
-https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.28.0/logo-particles/logo-particles.js
-https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.28.0/logo-particles/quantumbasel.data.js
+https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.29.0/logo-particles/logo-particles.js
+https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.29.0/logo-particles/quantumbasel.data.js
 ```
 
 Three.js lädt das Modul selbst von jsDelivr (v0.170, gepinnt).
@@ -50,9 +50,9 @@ Außerdem:
 ## 3. Custom Code (Page Settings → Before `</body>`)
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.28.0/logo-particles/quantumbasel.data.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.28.0/logo-particles/kryostat.data.js"></script>
-<script type="module" src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.28.0/logo-particles/logo-particles.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.29.0/logo-particles/quantumbasel.data.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.29.0/logo-particles/kryostat.data.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.29.0/logo-particles/logo-particles.js"></script>
 ```
 
 Die Data-Datei muss **vor** dem Modul geladen werden.
@@ -140,7 +140,7 @@ Ergänzt Baselines `nav-theme`, ohne Baseline zu ändern. Die Section hinter der
 Einbinden (Before `</body>`, nach Baseline):
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.28.0/nav-bg/nav-bg.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.29.0/nav-bg/nav-bg.js"></script>
 ```
 
 Bei offenem Dropdown/Menü (`data-nav-open`) zeigt die Leiste die Farbe der aktuellen Section. `window.NavBg.refresh()` liest die Sections neu ein (z. B. nach Page-Transitions).
@@ -172,7 +172,7 @@ Leerer Div mit `data-logo-particles="cycle-indicator"`, z. B. unten mittig im He
 Dieselben Text-/Box-Animationen wie auf der Home – ohne Three.js, für jede Seite. **Global** laden, im Footer **vor** `logo-particles.js` (die Home übernimmt dann diese Logik automatisch):
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.28.0/text-reveal/text-reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.29.0/text-reveal/text-reveal.js"></script>
 ```
 
 Global im Head (verhindert Aufblitzen):
@@ -209,29 +209,27 @@ Optionen auf der Section: `data-ps-duration="9 7 7"` (Sekunden je Schritt), `dat
 Optik und Verhalten wie der Home-Hero (Kern + Halo, Nebel-Layer, Licht-Pulse, Flirren, Sternenfeld, zähe Maus-Unschärfe, Ziehen dreht die Form). Gleiche Regler mit den Home-Werten als Default: `data-ps-size` (1.15), `data-ps-glow` (1.55), `data-ps-flow` (0.95), `data-ps-pulse` (1), `data-ps-shimmer` (2.4), `data-ps-mouse` (1.05), `data-ps-viscosity` (2.05), `data-ps-blend` (1).
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.28.0/particle-story/particle-story.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.29.0/particle-story/particle-story.js"></script>
 ```
 
 Die Logo-Form für Schritt 3 kommt aus `quantumbasel.data.js` (global eingebunden). Testseite: `example/story.html`.
 
 ## Partner Particles (partner-particles/partner-particles.js)
 
-Partner-Logos als Partikel statt Logo-Slider: Ein Logo steht, zerfällt und setzt sich zum nächsten zusammen. Optik und Verhalten wie der Home-Hero. Die Logos kommen als normale Bilder aus Webflow (gern CMS) und werden im Browser in Partikel übersetzt – neue Partner brauchen also keinen Code.
+Logo-Slider aus Partikeln: In der Mitte steht ein Partner-Logo, links und rechts liegen die Nachbarn als Partikelhaufen. Alle paar Sekunden rückt alles eine Stelle weiter – der rechte Haufen wandert in die Mitte und formt sein Logo, das mittlere zerfällt nach links, der linke Haufen verlässt das Bild, rechts kommt der nächste nach. Optik und Verhalten wie der Home-Hero. Die Logos kommen als normale Bilder aus Webflow (gern CMS) und werden im Browser in Partikel übersetzt.
 
 | Element | Attribut | Hinweis |
 |---|---|---|
-| Wrapper | `data-partner-particles` | |
-| Canvas-Slot | `data-pp-canvas` | leerer Div **mit Höhe** (z. B. 26rem, Mobile 16rem) |
+| Wrapper | `data-partner-particles` | alle Optionen gehören hierher |
+| Canvas-Slot | `data-pp-canvas` | leerer Div **mit Höhe**, am besten volle Breite |
 | Logos | `data-pp-logo` auf `<img>` | SVG/PNG/WebP, Alt-Text = Name; werden ausgeblendet (bleiben für Screenreader) |
-| Name | `data-pp-name` | optional, zeigt den Namen des aktuellen Logos |
+| Name | `data-pp-name` | optional, Name des Logos in der Mitte |
 | Indikator | `data-pp-indicator` | optional, ein Balken je Logo, Klick springt hin |
 
-Optionen auf dem Wrapper: `data-pp-hold="3.5"` (Sekunden je Logo), `data-pp-morph="1.6"` (Übergang), `data-pp-color="brand"` (Verlaufsfarben) oder `"logo"` (Originalfarben, aufgehellt), `data-pp-count` / `-count-mobile` (14000 / 7000) sowie die Hero-Regler `data-pp-size`, `-glow`, `-flow`, `-pulse`, `-shimmer`, `-mouse`, `-viscosity`, `-blend`. Indikator-Farben: `--pp-fill`, `--pp-track`.
-
-Weiße Hintergründe in PNGs werden ignoriert. Logos am besten einfarbig/flächig und mit wenig Rand; jedes Logo wird in dieselbe Box eingepasst.
+Optionen auf dem Wrapper: `data-pp-hold="3.5"` (Sekunden in der Mitte), `data-pp-morph="1.6"` (Weiterrücken), `data-pp-spacing="2.3"` (Abstand der Haufen, Logo-Breite = 2), `data-pp-heap="0.35"` (Helligkeit der Haufen), `data-pp-color="brand"` oder `"logo"`, `data-pp-count` / `-count-mobile` (sichtbare Partikel gesamt, 18000 / 9000) sowie die Hero-Regler `data-pp-size`, `-glow`, `-flow`, `-pulse`, `-shimmer`, `-mouse`, `-viscosity`, `-blend`. Auf schmalen Flächen (Mobile) ragen die Haufen halb aus dem Bild. Indikator-Farben: `--pp-fill`, `--pp-track`.
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.28.0/partner-particles/partner-particles.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/doubleplaystudio/quantumbasel@v1.29.0/partner-particles/partner-particles.js"></script>
 ```
 
 Testseite: `example/partners.html` (Logo-Dateien liegen lokal in `example/partners/`, nicht im Repo).
