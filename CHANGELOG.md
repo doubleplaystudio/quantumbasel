@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.27.0
+
+- Neu: `partner-particles/partner-particles.js` – Partner-Logos als Partikel, die von Logo zu Logo morphen (Logos als `<img data-pp-logo>` aus Webflow/CMS, Name + Indikator optional, Verlaufs- oder Originalfarben)
+- Particle Story: Zeitsprung nach Wiedereintritt in den Viewport behoben
+
 ## v1.26.0
 
 - Particle Story, Schritt 2: rotierender Globus (Landmasse als Punktraster, Basel als Leuchtpunkt, Lichtbögen zu Städten weltweit, Rückseite ausgeblendet); Qubit-Kugel weiter über `data-ps-visual="qubit"`

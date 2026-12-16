@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Partner Particles Test</title>
+<style>
+body{margin:0;background:#121212;color:#fff;font-family:"Helvetica Neue",Arial,sans-serif}
+.spacer{height:60vh;display:grid;place-items:center;opacity:.4}
+.partners{padding:80px 8vw;display:grid;grid-template-columns:1fr 1.4fr;gap:40px;align-items:center}
+.partners h2{font-size:44px;font-weight:500;letter-spacing:-.02em;margin:0 0 16px}
+.name{font-size:14px;opacity:.6;margin:28px 0 12px;min-height:1.2em}
+.canvas{height:420px}
+@media (max-width:767px){.partners{grid-template-columns:1fr}.canvas{height:260px}.partners h2{font-size:30px}}
+</style></head>
+<body>
+<div class="spacer">scroll</div>
+<section class="partners" data-partner-particles>
+  <div>
+    <h2>Our partners in research &amp; technology</h2>
+    <div class="name" data-pp-name></div>
+    <div data-pp-indicator></div>
+  </div>
+  <div class="canvas" data-pp-canvas></div>
+  <img data-pp-logo src="partners/unibasel.svg" alt="University of Basel">
+  <img data-pp-logo src="partners/imperial.png" alt="Imperial College London">
+  <img data-pp-logo src="partners/ionq.webp" alt="IonQ">
+  <img data-pp-logo src="partners/phoeniqs.png" alt="PHOENIQS">
+  <img data-pp-logo src="partners/idq.png" alt="ID Quantique">
+  <img data-pp-logo src="partners/fortinet.svg" alt="Fortinet">
+  <img data-pp-logo src="partners/ottogroup-one-o.png" alt="Otto Group one.O">
+</section>
+<div class="spacer">end</div>
+<script src="../logo-particles/quantumbasel.data.js"></script>
+<script type="module" src="../partner-particles/partner-particles.js"></script>
+</body></html>
