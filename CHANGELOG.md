@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.28.0
+
+- Particle Story: Canvas ragt über den Slot hinaus (`data-ps-bleed`, Default 0.5 / Mobile 0.25) und blendet zum Rand weich aus – beim Morphen sind die Partikel nicht mehr in einem Rahmen abgeschnitten. Die Form bleibt auf die Slot-Fläche eingepasst.
+
 ## v1.27.0
 
 - Neu: `partner-particles/partner-particles.js` – Partner-Logos als Partikel, die von Logo zu Logo morphen (Logos als `<img data-pp-logo>` aus Webflow/CMS, Name + Indikator optional, Verlaufs- oder Originalfarben)

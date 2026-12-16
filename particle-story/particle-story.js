@@ -22,6 +22,9 @@
      data-ps-size (1.15), data-ps-glow (1.55), data-ps-flow (0.95), data-ps-pulse (1),
      data-ps-shimmer (2.4), data-ps-mouse (1.05), data-ps-viscosity (2.05), data-ps-blend (1)
      data-ps-duration="9 7 7"              Sekunden je Schritt (ein Wert = alle gleich)
+     data-ps-bleed="0.5"                   Canvas ragt über den Slot hinaus (Anteil der Slot-Höhe
+                                           je Seite), damit zerfallende Partikel nicht am Rand
+                                           abgeschnitten werden; 0 = kein Überstand
      data-ps-visual="globe"                Form in Schritt 2: globe (Default) oder qubit
 
    Logo-Form aus quantumbasel.data.js (window.LOGO_PARTICLES_DATA),
@@ -37,7 +40,7 @@ const CSS = `
 [data-ps-steps-stack]>[data-ps-step].is-active{opacity:1;visibility:visible;transform:none;transition-delay:.12s,.12s,0s}
 [data-ps-steps-stack]>[data-ps-step].is-past{transform:translateY(-1.25rem)}
 [data-ps-canvas]{position:relative}
-[data-ps-canvas]>canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+[data-ps-canvas]>canvas{position:absolute;inset:0;display:block;pointer-events:none;max-width:none!important}
 [data-ps-indicator]{display:flex;gap:.375rem;width:100%;max-width:10rem}
 .ps-seg{flex:1;height:2px;box-sizing:content-box;padding:.5rem 0;cursor:pointer;background:var(--ps-track,rgba(255,255,255,.18));background-clip:content-box}
 .ps-seg>i{border-radius:2px}
@@ -462,15 +465,32 @@ async function setup(root) {
   })));
 
   /* ---------- Größe ---------- */
+  // Überstand: Das Canvas ist größer als der Slot (gleiche Mitte), die Form bleibt aber
+  // auf die Slot-Fläche eingepasst. So fliegen Partikel beim Zerfall frei über den Rand.
+  const BLEED = Math.max(0, opt('bleed', isMobile ? 0.25 : 0.5));
+  let bleedPx = 0;
   function resize() {
     const w = slot.clientWidth, h = slot.clientHeight;
     if (!w || !h) return;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h; camera.updateProjectionMatrix();
-    uniforms.uAspect.value = w / h;
+    bleedPx = Math.round(h * BLEED);
+    const cw = w + bleedPx * 2, ch = h + bleedPx * 2;
+    const cv = renderer.domElement;
+    cv.style.left = cv.style.top = -bleedPx + 'px';
+    cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+    // weich ausblenden zum Canvas-Rand hin, damit keine Kante entsteht
+    if (bleedPx > 0) {
+      const fx = (bleedPx / cw * 100).toFixed(2), fy = (bleedPx / ch * 100).toFixed(2);
+      const m = `linear-gradient(to right, transparent, #000 ${fx}%, #000 ${100 - fx}%, transparent), linear-gradient(to bottom, transparent, #000 ${fy}%, #000 ${100 - fy}%, transparent)`;
+      cv.style.webkitMaskImage = cv.style.maskImage = m;
+      cv.style.webkitMaskComposite = 'source-in'; cv.style.maskComposite = 'intersect';
+    }
+    renderer.setSize(cw, ch, false);
+    camera.aspect = cw / ch; camera.updateProjectionMatrix();
+    uniforms.uAspect.value = cw / ch;
     const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
-    const halfW = halfH * camera.aspect;
-    uniforms.uFit.value = Math.min(1, (halfW * 0.88) / 1.15, (halfH * 0.84) / 1.15);
+    const pxPerUnit = ch / (2 * halfH);
+    const slotHalfW = (w / 2) / pxPerUnit, slotHalfH = (h / 2) / pxPerUnit;
+    uniforms.uFit.value = Math.min(1, (slotHalfW * 0.88) / 1.15, (slotHalfH * 0.84) / 1.15);
   }
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(slot);
   addEventListener('resize', resize);
@@ -482,8 +502,9 @@ async function setup(root) {
   let mouseIn = 0, dragging = false, lastX = 0, lastY = 0;
   slot.style.touchAction = 'pan-y';
   addEventListener('pointermove', (e) => {
-    const r = slot.getBoundingClientRect();
-    const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    const sr = slot.getBoundingClientRect(), r = renderer.domElement.getBoundingClientRect();
+    const inside = e.clientX >= sr.left && e.clientX <= sr.right && e.clientY >= sr.top && e.clientY <= sr.bottom;
+    // Maus-Position relativ zum (größeren) Canvas
     if (inside) mouseTarget.set(((e.clientX - r.left) / r.width) * 2 - 1, -(((e.clientY - r.top) / r.height) * 2 - 1));
     mouseIn = inside && e.pointerType === 'mouse' ? 1 : 0;
     if (!dragging) return;
