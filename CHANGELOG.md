@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.31.0
+
+- Particle Story: neue Reihenfolge Globus → „AI + Quantum“ → Logo. Die Schlagworte sind raus; der Begriff steht als Ganzes (`data-ps-phrase`, Default „AI + Quantum“, ersetzt `data-ps-words`)
+- Partner Particles entfernt (About nutzt die Osmo Logo Wall)
+
 ## v1.30.0
 
 - Partner Particles: zurück zum Morph von Logo zu Logo (Slider aus v1.29.0 entfernt)

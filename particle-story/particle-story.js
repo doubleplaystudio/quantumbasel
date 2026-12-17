@@ -3,9 +3,9 @@
 
    Läuft zeitbasiert in Schleife, sobald die Section im Bild ist
    (pausiert außerhalb). Drei Schritte, passend zum Text daneben:
-     1. Hype    – Schlagworte formen sich und zerfallen wieder
-     2. Quantum – Partikel werden zum rotierenden Globus: Basel leuchtet,
-                  Lichtbögen laufen von dort in die Welt (alternativ Qubit-Kugel)
+     1. Globus  – rotierender Globus: Basel leuchtet, Lichtbögen laufen von
+                  dort in die Welt (alternativ Qubit-Kugel)
+     2. Begriff – „AI + Quantum“ formt sich (beide Wörter gleichzeitig)
      3. Result  – alles läuft im Logo-Icon zusammen
 
    Struktur (Attribute, Klassen frei):
@@ -16,7 +16,7 @@
                                 (Fortschritt je Schritt, Klick springt dorthin)
 
    Optionen (auf [data-particle-story]):
-     data-ps-words="Dotcom,Cloud,Blockchain,Metaverse,AI"   Schlagworte in Schritt 1
+     data-ps-phrase="AI + Quantum"         Begriff in Schritt 2 (steht als Ganzes)
      data-ps-count / data-ps-count-mobile  Partikelanzahl (Default 20000 / 9000, wie Home)
      Optik und Verhalten wie der Home-Hero, gleiche Optionen und Defaults:
      data-ps-size (1.15), data-ps-glow (1.55), data-ps-flow (0.95), data-ps-pulse (1),
@@ -25,7 +25,7 @@
      data-ps-bleed="0.5"                   Canvas ragt über den Slot hinaus (Anteil der Slot-Höhe
                                            je Seite), damit zerfallende Partikel nicht am Rand
                                            abgeschnitten werden; 0 = kein Überstand
-     data-ps-visual="globe"                Form in Schritt 2: globe (Default) oder qubit
+     data-ps-visual="globe"                Form in Schritt 1: globe (Default) oder qubit
 
    Logo-Form aus quantumbasel.data.js (window.LOGO_PARTICLES_DATA),
    ohne die Datei endet Schritt 3 in einer steigenden Kurve.
@@ -74,7 +74,7 @@ async function setup(root) {
   while (durs.length < 3) durs.push(durs[durs.length - 1]);
   const TOTAL = durs[0] + durs[1] + durs[2];
   const bounds = [durs[0] / TOTAL, (durs[0] + durs[1]) / TOTAL];
-  const words = (root.getAttribute('data-ps-words') || 'Dotcom,Cloud,Blockchain,Metaverse,AI').split(',').map((w) => w.trim()).filter(Boolean);
+  const phrase = (root.getAttribute('data-ps-phrase') || 'AI + Quantum').trim();
 
   /* ---------- Text-Schritte stapeln ---------- */
   if (steps.length) {
@@ -268,11 +268,12 @@ async function setup(root) {
     return out;
   }
 
-  const shapes = words.map(wordShape);
-  const VISUAL2 = (root.getAttribute('data-ps-visual') || 'globe').trim();
-  const IDX_SPHERE = shapes.length; shapes.push(VISUAL2 === 'qubit' ? qubitShape() : globeShape());
+  const shapes = [];
+  const VISUAL1 = (root.getAttribute('data-ps-visual') || 'globe').trim();
+  const IDX_SPHERE = shapes.length; shapes.push(VISUAL1 === 'qubit' ? qubitShape() : globeShape());
+  const IDX_PHRASE = shapes.length; shapes.push(wordShape(phrase));
   const IDX_RESULT = shapes.length; shapes.push(resultShape());
-  // Verlaufsparameter je Form (für die Licht-Pulse wie im Hero): Wörter links → rechts, Kugel rundherum, Logo entlang der Schleife
+  // Verlaufsparameter je Form (für die Licht-Pulse wie im Hero): Begriff links → rechts, Kugel rundherum, Logo entlang der Schleife
   const shapeT = shapes.map((sh, k) => {
     if (k === IDX_RESULT) return resultT;
     if (k === IDX_SPHERE && globeT) return globeT;
@@ -285,15 +286,16 @@ async function setup(root) {
   });
 
   /* ---------- Timeline: Keyframes über den Scroll-Fortschritt ---------- */
-  // Schritt 1: Wörter gleichmäßig verteilt, Schritt 2: Kugel, Schritt 3: Logo
+  // Schritt 1: Globus, Schritt 2: „AI + Quantum“, Schritt 3: Logo
   const [b1, b2] = bounds;
   const keys = [];
-  words.forEach((_, i) => keys.push({ p: (b1 - 0.05) * (i / Math.max(1, words.length - 1)), s: i, burst: 0.9 }));
-  keys.push({ p: b1 + 0.06, s: IDX_SPHERE, burst: 0.5 });
-  keys.push({ p: b2 - 0.04, s: IDX_SPHERE, burst: 0 });
+  keys.push({ p: 0, s: IDX_SPHERE, burst: 0 });
+  keys.push({ p: b1 - 0.04, s: IDX_SPHERE, burst: 0 });
+  keys.push({ p: b1 + (b2 - b1) * 0.3, s: IDX_PHRASE, burst: 0.6 });
+  keys.push({ p: b2 - 0.04, s: IDX_PHRASE, burst: 0 });
   keys.push({ p: b2 + (1 - b2) * 0.3, s: IDX_RESULT, burst: 0.35 });
   keys.push({ p: 1 - (1 - b2) * 0.12, s: IDX_RESULT, burst: 0 });
-  keys.push({ p: 1, s: 0, burst: 0.9 });           // zurück zum ersten Wort → nahtlose Schleife
+  keys.push({ p: 1, s: IDX_SPHERE, burst: 0.6 });  // zurück zum Globus → nahtlose Schleife
 
   function stateAt(p) {
     if (p <= keys[0].p) return { a: keys[0].s, b: keys[0].s, t: 0, burst: 0 };
@@ -301,8 +303,8 @@ async function setup(root) {
       const k0 = keys[i], k1 = keys[i + 1];
       if (p <= k1.p) {
         const raw = (p - k0.p) / (k1.p - k0.p);
-        // Wort hält kurz, bevor es zerfällt
-        const hold = k0.s < words.length ? 0.5 : 0;
+        // Begriff hält kurz, bevor er zerfällt
+        const hold = k0.s === IDX_PHRASE && k1.s !== IDX_PHRASE ? 0.5 : 0;
         const t = Math.min(1, Math.max(0, (raw - hold) / (1 - hold)));
         return { a: k0.s, b: k1.s, t, burst: k1.burst };
       }
