@@ -475,13 +475,16 @@ async function setup(root) {
     const w = slot.clientWidth, h = slot.clientHeight;
     if (!w || !h) return;
     bleedPx = Math.round(h * BLEED);
-    const cw = w + bleedPx * 2, ch = h + bleedPx * 2;
+    // Seitlich nie über den Viewport hinaus (sonst horizontaler Scroll auf Mobile)
+    const r = slot.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+    const bleedX = Math.max(0, Math.min(bleedPx, Math.floor(r.left), Math.floor(vw - r.right)));
+    const cw = w + bleedX * 2, ch = h + bleedPx * 2;
     const cv = renderer.domElement;
-    cv.style.left = cv.style.top = -bleedPx + 'px';
+    cv.style.left = -bleedX + 'px'; cv.style.top = -bleedPx + 'px';
     cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
     // weich ausblenden zum Canvas-Rand hin, damit keine Kante entsteht
     if (bleedPx > 0) {
-      const fx = (bleedPx / cw * 100).toFixed(2), fy = (bleedPx / ch * 100).toFixed(2);
+      const fx = (bleedX / cw * 100).toFixed(2), fy = (bleedPx / ch * 100).toFixed(2);
       const m = `linear-gradient(to right, transparent, #000 ${fx}%, #000 ${100 - fx}%, transparent), linear-gradient(to bottom, transparent, #000 ${fy}%, #000 ${100 - fy}%, transparent)`;
       cv.style.webkitMaskImage = cv.style.maskImage = m;
       cv.style.webkitMaskComposite = 'source-in'; cv.style.maskComposite = 'intersect';

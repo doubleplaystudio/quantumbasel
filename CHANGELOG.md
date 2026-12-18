@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.31.1
+
+- Particle Story: Der Überstand (`data-ps-bleed`) geht seitlich nicht mehr über den Viewport hinaus – behebt horizontalen Scroll auf Mobile
+
 ## v1.31.0
 
 - Particle Story: neue Reihenfolge Globus → „AI + Quantum“ → Logo. Die Schlagworte sind raus; der Begriff steht als Ganzes (`data-ps-phrase`, Default „AI + Quantum“, ersetzt `data-ps-words`)
